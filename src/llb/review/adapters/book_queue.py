@@ -2,16 +2,16 @@
 
 from pathlib import Path
 
-from llb.core.contracts.data_prep.book_review import ReviewQueueEntry
-from llb.prep.book.review.constants import (
+from book_ocr.contracts.review import ReviewQueueEntry
+from book_ocr.review.constants import (
     ACCEPT_CANDIDATE,
     ACCEPT_RAW,
     CLEAR_DECISION,
     ENTER_TEXT,
     MARK_ILLEGIBLE,
 )
-from llb.prep.book.review.decide import apply_review_decision
-from llb.prep.book.review.io import read_queue
+from book_ocr.review.decide import apply_review_decision
+from book_ocr.review.io import read_queue
 from llb.review.core import ReviewAction, ReviewAdapter, ReviewRecord
 from llb.review.presentation import fields_section
 

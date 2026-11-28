@@ -8,7 +8,7 @@ changes, which is what lets a section move from one file to another without brea
 import subprocess
 
 from llb.core.paths import PROJECT_ROOT
-from llb.quality.doc_links import anchors, broken_links, heading_anchor
+from llb.quality.doc_links import anchors, broken_links, heading_anchor, tracked_docs
 
 
 def _repo(tmp_path, files: dict[str, str]):
@@ -18,6 +18,14 @@ def _repo(tmp_path, files: dict[str, str]):
         target.write_text(text, encoding="utf-8")
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     return tmp_path
+
+
+def test_a_page_deleted_but_still_indexed_is_skipped_and_its_inbound_link_reported(tmp_path):
+    root = _repo(tmp_path, {"index.md": "[gone](gone.md)\n", "gone.md": "# Gone\n"})
+    subprocess.run(["git", "add", "index.md", "gone.md"], cwd=root, check=True)
+    (root / "gone.md").unlink()
+    assert tracked_docs(root) == [root / "index.md"]
+    assert broken_links(root) == ["index.md:1: missing file -> gone.md"]
 
 
 def test_the_shipped_docs_tree_has_no_broken_link():

@@ -59,79 +59,37 @@ executes on the CUDA host (`RUN NEEDED`). Grouped by capability in registry orde
 
 ### Scanned book recovery -- `scanned-book-recovery`
 
-Extract the recovery library before operator acceptance. The pilot and target run are
-provisional until the [human release gates](#human-assisted-tasks) supply the reference and
-acceptances. The optional closing audit follows the required gates.
-
-#### book-recovery-library-extraction
-
-A RAG project needs the scan-to-corpus workflow as an installable recovery tool. Extract the
-qualified recovery implementation and commands before requesting operator acceptance.
-
-- Serves: `scanned-book-recovery` -- [Reusable library and release gates](../design/spec.md#reusable-library-and-release-gates)
-- Agent status: CLEAR -- build and exercise the wheel in an isolated environment.
-- Dependencies: the [provisional full-run qualification](current/book-recovery/full-run-evidence.md#full-provisional-run),
-  the [run and resume contract](current/book-recovery/pipeline-and-resume.md),
-  [review and uncertainty](current/book-recovery/uncertainty-and-review.md), and the
-  [projection boundary](current/book-recovery/corpus-projection.md).
-- User-visible outcome: a separately installable Python library and CLI for recovery, pilot
-  and release review, validation, vault export, and corpus projection. Existing
-  `llb book-ocr` commands delegate to the library. A RAG consumer needs only exported contracts
-  and the public interface.
-- Scope boundary: move recovery modules, contracts, and command assets behind the library
-  interface. Keep OCR backends optional, caller paths explicit, and model downloads out of
-  installation. Keep RAG ingestion, graph and vector indexing, and benchmark evaluation in their
-  consuming project. Build locally before release and keep copyrighted scans outside the wheel.
-- Data and artifact paths: a standalone package source tree and its wheel, synthetic integration
-  fixtures, and release-candidate book outputs under `DATA_DIR`.
-- Execution path: use a clean `uv` environment with the recovery wheel, exercise its API and CLI
-  from outside the benchmark checkout, then repeat the fixture through `llb book-ocr`.
-- Acceptance gates: `make ci` green; the wheel installs and runs without `llb` or benchmark
-  configuration; an independent fixture consumer recovers, resumes, validates and imports
-  the projected corpus; both command paths preserve artifact ids, page provenance, uncertainty,
-  licence enforcement, and idempotence. An import from the benchmark into the library or an
-  unexplained output difference fails the gate.
-- Documentation target: `docs/impl/current/book-recovery/pipeline-and-resume.md` and the usage guide
-  `docs/guides/data-prep/book-ocr.md`.
+Scanned-book recovery is the separately developed [book-ocr](https://github.com/volod/book-ocr)
+library; this group is the benchmark's side of it. Its only remaining work is the optional closing
+audit, which follows the gold-set gate.
 
 #### scanned-book-recovery-implementation-audit (optional)
 
-The [closing audit](../guides/development/planning-workflow.md#closing-implementation-audit) of this
-capability. The tasks in both lanes each prove their own stage, and the synthetic book rehearses
-the chain once; what none of them can see is the whole against its spec -- a property two
-tasks each assumed the other owned, a stage that resolves a value from the page without returning
-it from `effective_params` (the class of bug the run ledger already hit once), a seam whose
-fixture agreed with itself but not with what the full run, the Obsidian acceptance, and the
-retrieval reading found.
+The [closing audit](../guides/development/planning-workflow.md#closing-implementation-audit) of the
+benchmark's side of this capability: the seam each consumer test pins in isolation, read whole
+against the spec section -- ingest of a projection, chunk page provenance, the gold-span marker
+policy against the library's reasons, the egress refusal of a `local-only` book, the review
+workbench writing through the library, the retrieval and graph readings over a pinned release
+corpus, and the mount adding nothing but its data root.
 
 - Serves: `scanned-book-recovery` -- [Scanned book recovery](../design/spec.md#scanned-book-recovery)
-- Agent status: CLEAR -- fixtures and injected fakes; a finding that needs a GPU run becomes a task
-  in this group.
-- Requires: `book-recovery-library-extraction`, `book-pilot-reference-transcription`,
-  `book-review-queue-resolution`, `book-goldset-verification`, `book-vault-obsidian-acceptance`
-- Dependencies: none beyond `Requires`; the limitations the full run, the Obsidian checklist, and
-  the retrieval reading recorded are this audit's input.
-- User-visible outcome: every load-bearing property of the spec section and every clause of the
-  registry evaluation names the test that pins it; each limitation the real runs recorded is a
-  regression fixture or a stated non-goal; the seams below are integration-tested.
-- Scope boundary: in scope -- the property-to-test map; a logic review of the seams: cache-key
-  completeness of every stage, the coordinate frame from variant to ledger to crop, overlay
-  anchoring across ledger rebuilds, id and anchor stability under a parameter or engine change,
-  document revisions across re-projections, the projected reference sidecar against the vault's
-  links and the reference graph against that sidecar, the standalone library boundary, page-class
-  routing and the engine lease, and
-  the redistribution class on every export path; integration tests for each unpinned seam, extending
-  the synthetic book; synthetic regression fixtures for the real-run limitations (never page
-  content); shared helpers and module splits inside `src/llb/prep/book/`. Out of scope -- re-running
-  the pilot or the retrieval reading, committing any page image or recovered text, and new recovery
+- Agent status: CLEAR
+- Requires: `book-goldset-verification`
+- Dependencies: fixtures and injected fakes; a finding that needs a GPU run becomes a task in this
+  group, and a finding in the library becomes a task in book-ocr's plan. The limitations the gold
+  set and the paired readings recorded are this audit's input.
+- User-visible outcome: every clause of the registry evaluation that this project owns names the
+  test that pins it, and every seam above is integration-tested against the library's
+  `book_ocr.testing` fixtures.
+- Scope boundary: in scope -- the property-to-test map for this project's clauses, integration
+  tests for unpinned seams, and regression fixtures for what the gold set and the readings found
+  (never page content). Out of scope -- the library's own stages, re-running the readings, and new
   capability (the spec lifecycle).
-- Data and artifact paths: `src/llb/prep/book/`, `tests/llb/prep/book/`, and the audit's task
-  record.
+- Data and artifact paths: `src/llb/`, `tests/llb/book_ocr/`, and the audit's task record.
 - Execution path: CPU-only inside `make ci`.
-- Acceptance gates: `make ci` green; the map covers every property and evaluation clause; each new
-  integration test is shown once in the record to fail with its seam broken on purpose; every
-  finding is fixed, routed to a task in this group, or sent through the spec lifecycle, and listed
-  in the record.
+- Acceptance gates: `make ci` green; the map covers every clause; each new integration test is
+  shown once in the record to fail with its seam broken on purpose; every finding is fixed,
+  routed, or sent through the spec lifecycle, and listed in the record.
 - Documentation target: the [book recovery](current/book-recovery.md) area page and the topic
   pages whose behavior changed.
 
@@ -1211,6 +1169,107 @@ shows only once all three exist.
   in the record.
 - Documentation target: `docs/impl/current/extended-workflows/dual-control-tier.md`.
 
+### PDF OCR fallback -- `pdf-ocr-fallback`
+
+The PDF lane gains the book-ocr library as an opt-in fallback for scanned books; whether it becomes
+part of `auto` waits on the recovered book's verified gold set. Placed low in the line by operator
+priority: it is opt-in, so it changes no existing measurement's input until the default reading.
+
+#### pdf-lane-book-ocr-fallback
+
+A corpus that mixes born-digital PDFs with a scanned book cannot be ingested in one pass today: the
+lane reads the scan flat, with no structure and no marker where it failed, and the operator has to
+pull the scan out and recover it by hand.
+
+- Serves: `pdf-ocr-fallback` -- [PDF OCR fallback](../design/spec.md#pdf-ocr-fallback)
+- Agent status: CLEAR -- fixtures with the library's planted engines; no GPU run.
+- Dependencies: the PDF lane's `auto` selection, quality score, and manifest
+  ([ingestion](current/data-prep/ingestion-import.md)); the library's public API and fixtures
+  ([library dependency](current/book-recovery/library-dependency.md)). Injecting planted engines
+  under the fallback uses the same `runner.default_registry` patch the parity test does until
+  book-ocr exports a supported injection point (its `book-ocr-library-extraction-audit`).
+- User-visible outcome: `make ingest-corpus CORPUS_ROOT=<mixed-dir> CORPUS_OCR_FALLBACK=<profile>`
+  ingests every born-digital PDF exactly as before and every qualifying scan as its recovered
+  projection, with the reason recorded per PDF; a dry run lists the PDFs and pages it would recover.
+- Scope boundary: in scope -- the trigger rule with its page-coverage floor as a named constant;
+  the licence from the PDF's governance sidecar or a lane-wide declaration; the run directory keyed
+  by source checksum and profile digest, with reuse and resume; staging the projection's documents
+  with their sidecars and listing them against the source PDF; the manifest contracts changed in
+  place under the pre-release rule; the `make ingest-corpus` and `make pdf-to-markdown` variables;
+  the dry-run report. Out of scope -- enabling the fallback by default
+  (`pdf-ocr-fallback-default-reading`), a review step, vault rendering, engine installation, and any
+  change inside the library, which becomes a task in book-ocr's plan.
+- Data and artifact paths: `src/llb/prep/pdf/`, `src/llb/prep/corpus/`,
+  `src/llb/core/contracts/data_prep/corpus.py`, `make/data-prep/corpus.mk`, `tests/llb/prep/`;
+  recovery runs under `$DATA_DIR/book-ocr/`.
+- Execution path: CPU-only inside `make ci`, over a fixture corpus of a generated born-digital PDF,
+  a planted scan from `book_ocr.testing`, and the same scan with no declared class.
+- Acceptance gates: `make ci` green; the fixture shows every clause of the spec's evaluation except
+  the default decision -- non-fallback documents and fingerprints byte-identical with the fallback
+  off and on; the scan ingested as the projection's documents with source-PDF page provenance on
+  every chunk and its markers intact; a gold span over a marker refused; the undeclared scan refused
+  the fallback by name and kept as its baseline document; a second ingest executing no recovery
+  stage; an interrupted ingest resuming; the dry run naming PDFs and page counts and refusing a
+  profile whose engine is not installed.
+- Documentation target: `docs/impl/current/data-prep/ingestion-import.md` and the book-ocr guide
+  `docs/guides/data-prep/book-ocr.md`.
+
+#### pdf-ocr-fallback-default-reading
+
+`auto` should route a scan to the fallback by default only if the recovered corpus retrieves the
+book's verified evidence better than the baseline lane does; that is a measurement, not a reasonable
+expectation.
+
+- Serves: `pdf-ocr-fallback` -- [PDF OCR fallback](../design/spec.md#pdf-ocr-fallback)
+- Agent status: RUN NEEDED -- the release scan ingested through the fallback on the CUDA host.
+- Research: yes
+- Requires: `pdf-lane-book-ocr-fallback`, `book-goldset-verification`
+- Dependencies: the accepted gold set and the paired retrieval reading over the release projection
+  (`book-goldset-verification`, read with
+  [the paired retrieval reading](current/book-recovery/corpus-projection.md#paired-retrieval-reading));
+  the library's selected release profile.
+- User-visible outcome: a recorded decision whether `auto` includes the fallback by default, with the
+  paired span and page recall and MRR that settle it.
+- Scope boundary: in scope -- ingesting the release scan through the fallback with the selected
+  profile; showing its documents byte-identical to the pinned release projection outside run
+  identity, so the gold set's paired reading applies, or else running the paired comparison on the
+  fallback corpus; the default change if earned; the negative record if not. Out of scope --
+  re-running the library's pilot, changing its profile, and new gold items.
+- Data and artifact paths: the fallback corpus and any comparison report under `$DATA_DIR`; the task
+  record; `docs/impl/future-research.md` on a negative.
+- Execution path: `make ingest-corpus` with the fallback on the release scan, then the projection
+  equality check or `make compare-book-retrieval` against the baseline conversion.
+- Acceptance gates: `make ci` green; the record reports item count, minimum detectable effect, and
+  paired deltas with intervals and win/loss/tie counts for span and page readings; `auto` includes
+  the fallback only if span recall clears the paired-evidence gate with no page-recall regression;
+  otherwise the fallback stays opt-in and its future-research section states what would reopen it.
+- Documentation target: `docs/impl/current/data-prep/ingestion-import.md`.
+
+#### pdf-ocr-fallback-implementation-audit (optional)
+
+The [closing audit](../guides/development/planning-workflow.md#closing-implementation-audit) of the
+fallback: the trigger rule, the licence refusal, reuse and resume, and the projection staging, read
+whole against the spec section once the default decision has run on a real book.
+
+- Serves: `pdf-ocr-fallback` -- [PDF OCR fallback](../design/spec.md#pdf-ocr-fallback)
+- Agent status: CLEAR -- fixtures and injected fakes; a finding that needs a GPU run becomes a task
+  in this group.
+- Requires: `pdf-lane-book-ocr-fallback`, `pdf-ocr-fallback-default-reading`
+- Dependencies: none beyond `Requires`; what the default reading's real-book ingest recorded is this
+  audit's input.
+- User-visible outcome: every clause of the spec's evaluation names the test that pins it, and each
+  limitation the real-book ingest recorded is a regression fixture or a stated non-goal.
+- Scope boundary: in scope -- the property-to-test map, integration tests for unpinned seams, and
+  synthetic regression fixtures (never page content). Out of scope -- the library's stages and new
+  capability (the spec lifecycle).
+- Data and artifact paths: `src/llb/prep/pdf/`, `src/llb/prep/corpus/`, `tests/llb/prep/`, and the
+  audit's task record.
+- Execution path: CPU-only inside `make ci`.
+- Acceptance gates: `make ci` green; the map covers every clause; each new integration test is shown
+  once in the record to fail with its seam broken on purpose; every finding is fixed, routed, or sent
+  through the spec lifecycle, and listed in the record.
+- Documentation target: `docs/impl/current/data-prep/ingestion-import.md`.
+
 ### Documentation integrity -- `documentation-integrity`
 
 #### conflict-bundle-record-page-is-past-the-split-threshold (optional)
@@ -1375,84 +1434,9 @@ named in `Dependencies` is what gates completion.
 
 ### Scanned book recovery -- `scanned-book-recovery`
 
-These are release gates for the extracted library. First verify the pilot to select the release
-profile, then exercise the review queue on the release candidate. The gold set and Obsidian gates
-use the resulting pinned corpus and vault. Release requires all four gates.
-
-#### book-pilot-reference-transcription
-
-The release pipeline comparison needs an independent human reference.
-Every block on every pilot page -- text, formula, table, figure box, caption, reading order, printed
-page number -- has to be checked against the scan by a person, because a reference drafted by the
-candidates and accepted unread would hand the pilot to whichever candidate drafted it.
-
-- Serves: `scanned-book-recovery` -- [Scanned book recovery](../design/spec.md#scanned-book-recovery)
-- Agent status: HUMAN-GATED -- an agent pre-drafts every pilot page in the reference format as a
-  merge of at least two shortlisted engines, with every disagreement flagged and no engine named,
-  keeps the unedited pre-draft, and prepares a side-by-side worksheet per page; a person must
-  correct and accept each page against the scan.
-- Requires: `book-recovery-library-extraction`
-- Dependencies: the reference format is
-  [quality metrics](current/book-recovery/quality-metrics.md). The pilot list is
-  [page classes](current/book-recovery/tool-selection.md#page-classes). Human step that gates
-  completion: a reviewer reads every pilot page against its
-  scan and corrects text,
-  LaTeX, table structure, figure boxes, caption links, reading order, and the printed page number,
-  then records an accept per page.
-- User-visible outcome: a verified reference transcription of the frozen pilot,
-  a scored and selected release profile, and a mechanically validated vault and corpus from
-  the extracted library using that profile.
-- Scope boundary: check every block against the source scan. Preserve the blind
-  pre-draft and review history. Count an existing page acceptance only if its scan and exact
-  accepted transcription still match. Use the verified reference for the frozen comparison and
-  optional-correction decision. Republish if the selected profile differs from the provisional
-  one. Keep recovered page content under `DATA_DIR`.
-- Data and artifact paths: reference and run artifacts under `$DATA_DIR/book-ocr/`;
-  checksum, reviewer record, library build, and selected profile beside
-  `samples/book_ocr/<book-slug>/pilot_pages.json`.
-- Execution path: review every page in the extracted library's worksheet, validate the
-  digest with the score command, replay frozen candidates, and stage the release corpus and vault
-  through the packaged commands.
-- Human step: correct and accept every pilot page; a page left unaccepted keeps the comparison from
-  starting.
-- Acceptance gates: `make ci` green; every pilot page carries an acceptance bound to
-  the source and reference bytes; the scorer verifies the recorded digest. Report per-class
-  margins and intervals against the existing PDF lane, dangerous substitutions, and agreement
-  with the unedited draft. Name candidates that win no class and keep the baseline where the
-  interval supplies no evidence of improvement. Check specialist formula fidelity and table
-  similarity against the selected pipeline, and report figure overlap and caption association.
-  Count fixed errors and formerly correct tokens made wrong separately. Enable correction only
-  if overall error falls and dangerous substitutions do not rise. Record negative decisions with
-  reopening conditions in [future research](future-research.md). Before downstream review, pin
-  the release vault, corpus and report with full page coverage, source provenance, and evidence
-  of reproducible publication after resume for the selected profile.
-- Documentation target: `docs/impl/current/book-recovery/tool-selection.md`.
-
-#### book-review-queue-resolution
-
-Exercise human queue decisions on a seeded sample of the release vault. The review must show
-that a correction follows its source region and that remaining uncertainty stays visible.
-
-- Serves: `scanned-book-recovery` -- [Scanned book recovery](../design/spec.md#scanned-book-recovery)
-- Agent status: HUMAN-GATED -- every decision is a person reading the scan.
-- Requires: `book-pilot-reference-transcription`
-- Dependencies: Human step that gates completion: review the seeded entries in the
-  packaged worksheet against their crops and source pages. Sample chapter and page classes
-  and include unresolved technical content and missing regions where present.
-- User-visible outcome: an operator can resume decisions and see the reviewed
-  text and remaining markers in the republished vault and corpus.
-- Scope boundary: resolve the release sample through the workbench and republish
-  from the overlay. Remaining uncertainty stays visible, with chapter-by-chapter cleanup at
-  the operator's discretion.
-- Data and artifact paths: the overlay and review queue inside the run directory.
-- Execution path: use the packaged review, render, project, and validate commands
-  on the selected profile. Pin the resulting artifacts for gold and Obsidian acceptance.
-- Human step: decide each queue entry: accept raw, accept the candidate, enter the text, or mark it
-  illegible.
-- Acceptance gates: every sampled item carries a human verdict; the refreshed outputs
-  validate, preserve provenance, and report queue size before and after. Remaining markers and
-  scan links resolve in both exports. Record the new output digests if decisions change them.
-- Documentation target: `docs/impl/current/book-recovery/full-run-evidence.md`.
+The gold-set gate reads the release corpus that book-ocr's own release gates -- the pilot
+reference, the queue review, and the Obsidian acceptance, all in
+[its plan](https://github.com/volod/book-ocr/blob/main/docs/impl/plan.md) -- pin.
 
 #### book-goldset-verification
 
@@ -1463,8 +1447,9 @@ page provenance, against the scan itself.
 - Serves: `scanned-book-recovery` -- [Scanned book recovery](../design/spec.md#scanned-book-recovery)
 - Agent status: HUMAN-GATED -- an agent drafts the items over the ingested projection; a person must
   verify each one before any number from the book is published.
-- Requires: `book-review-queue-resolution`
-- Dependencies: the drafting lanes and the verification gate are reused unchanged
+- Dependencies: the release corpus that book-ocr's `book-review-queue-resolution` pins, from the
+  library build its release gates accept ([book-ocr plan](https://github.com/volod/book-ocr/blob/main/docs/impl/plan.md)).
+  The drafting lanes and the verification gate are reused unchanged
   ([verification gate](current/data-prep/verification-gate.md)). Replay the
   [printed-reference graph comparison](current/book-recovery/corpus-projection.md#printed-reference-graph-reading)
   over the release projection. Human step that gates completion:
@@ -1490,39 +1475,6 @@ page provenance, against the scan itself.
   interpretation. Record negative retrieval or graph results and what would reopen them in
   [future research](future-research.md).
 - Documentation target: `docs/impl/current/book-recovery/corpus-projection.md`.
-
-#### book-vault-obsidian-acceptance
-
-The validator proves links resolve on disk; only the Obsidian app shows whether a PDF page link
-opens the right page, whether LaTeX and HTML tables render, and whether the book reads naturally.
-Those are judgments about the deliverable itself, and they belong to the person who will use it.
-
-- Serves: `scanned-book-recovery` -- [Scanned book recovery](../design/spec.md#scanned-book-recovery)
-- Agent status: HUMAN-GATED -- an agent publishes the vault and draws the sample checklist; a person
-  must open it in the recorded Obsidian version and judge it.
-- Requires: `book-review-queue-resolution`
-- Dependencies: Human step that gates completion: the operator opens the published vault in Obsidian
-  (version recorded) and works a sampled checklist -- PDF page links and their fallback, embeds,
-  display and inline math, Markdown and HTML tables, previous/next and contents navigation, resolved
-  cross-references, uncertainty markers -- plus a sampled audit of passages, formulas, tables, and
-  figures against their scanned pages.
-- User-visible outcome: a recorded verdict that the vault works as a reading and auditing tool in
-  the operator's Obsidian, with each failed check turned into a fix under its owning task or a new
-  task in this group.
-- Scope boundary: in scope -- the sampled checklist, the passage audit, and the recorded verdicts.
-  Out of scope -- resolving the review queue, and restyling the vault beyond what a failed check
-  requires.
-- Data and artifact paths: the published vault; the checklist and verdicts committed under
-  `samples/book_ocr/<book-slug>/` without page content.
-- Execution path: the agent draws a seeded sample across chapters and page classes and writes the
-  checklist; the operator works it in Obsidian.
-- Human step: work the checklist and the passage audit, and record a verdict per item.
-- Acceptance gates: every item carries a verdict bound to the release vault digest;
-  confirm the PDF page-link form or its fallback in the recorded Obsidian version; check sampled
-  paragraph continuity, table captions and cell values, formulas and figures against the scan;
-  route failures to fixes and repeat every check affected by a fix before release.
-- Documentation target: `docs/impl/current/book-recovery/full-run-evidence.md` and the usage guide
-  `docs/guides/data-prep/book-ocr.md`.
 
 ### Gold data and ground truth -- `gold-data`
 

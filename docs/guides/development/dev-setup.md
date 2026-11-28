@@ -203,7 +203,7 @@ to `llb-freeze.txt` in each environment. uv's cache for these installs defaults 
 `$DATA_DIR/cache/uv` (an explicit `UV_CACHE_DIR` wins), and every model the tools download goes
 under `$DATA_DIR/cache/book-survey/` -- together they run to tens of gigabytes, which must not land
 on the home directory's filesystem. The environments, their pins, and what each candidate is for:
-[tool selection](../../impl/current/book-recovery/tool-selection.md).
+[tool selection](https://github.com/volod/book-ocr/blob/main/docs/impl/current/book-recovery/tool-selection.md).
 
 ## Heavy compilation (ninja / cmake / CUDA)
 

@@ -3,7 +3,7 @@
 
 .PHONY: \
 	demo-eval mlflow board recommend recommend-agent-profile acceptance-gate-audit venv venv-restamp \
-	install-extras lock-drift \
+	install-extras lock lock-book-ocr lock-drift \
 	apt-deps test test-fast format \
 	ci ci-checks ci-github complexity-gate shell-lint-gate lint-md lint-doc-links lint-spec-plan \
 	plan-status \
@@ -70,6 +70,17 @@ recommend-agent-profile: ## Compose ONE agent operating profile from the lanes t
 acceptance-gate-audit: ## Classify experiment counts and write $DATA_DIR/acceptance-gate-audit/<run>/
 	@test -x "$(PY)" || { echo "ERROR: .venv missing -- run 'make venv' first"; exit 1; }
 	$(PY) -m llb.quality.acceptance_gates
+
+# uv.lock is the one source of installed versions; refresh it here, never by hand. A plain lock keeps
+# every existing pin, including the book-ocr git source's commit, so adopting newer library work on
+# its default branch is the separate, deliberate lock-book-ocr.
+lock: ## Refresh uv.lock after a pyproject.toml dependency change (keeps existing pins)
+	@command -v uv >/dev/null 2>&1 || { echo "ERROR: uv not found -- install from https://docs.astral.sh/uv/"; exit 1; }
+	@bash -c 'source "$(PROJECT_ROOT)/scripts/shared/common.sh"; llb_load_env; uv lock'
+
+lock-book-ocr: ## Move uv.lock's book-ocr pin to the library's latest default-branch commit
+	@command -v uv >/dev/null 2>&1 || { echo "ERROR: uv not found -- install from https://docs.astral.sh/uv/"; exit 1; }
+	@bash -c 'source "$(PROJECT_ROOT)/scripts/shared/common.sh"; llb_load_env; uv lock --upgrade-package book-ocr'
 
 # `uv sync --inexact` installs the uv.lock versions -- the same set GitHub CI syncs -- WITHOUT
 # pruning packages the lock does not name. The exclusion matters: vLLM/torch/flash-attn (added by

@@ -29,7 +29,7 @@ from llb.core.contracts.data_prep.conflicts import (
     ConflictStageInputsV6,
     STAGE_INPUTS_SCHEMA_ID,
 )
-from llb.core.contracts.data_prep.book_references import BookReferences
+from book_ocr.contracts.references import BookReferences
 from llb.core.contracts.data_prep.corpus import CorpusManifest, PdfCitations, PdfCorpusManifest
 from llb.core.contracts.data_prep.external_draft import (
     ExternalDraftItemRow,

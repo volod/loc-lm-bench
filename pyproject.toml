@@ -25,10 +25,10 @@ dependencies = [
   # CUDA host. Bump in lockstep with `_REQUIRED_TEXT_SPLITTERS` in llb/rag/chunking.py.
   "langchain-text-splitters==1.1.2",
   "numpy>=2.0",
-  # Page signals, deskew, illumination, and the stroke guard run inside `make ci` on synthetic
-  # pages. The headless build is the survey's pin, so a CI measurement and a survey measurement
-  # are the same library. The GPU dewarp stays in the survey's own environment.
-  "opencv-python-headless==5.1.0.95",
+  # Scanned-book recovery (`llb book-ocr`) is the separately released book-ocr library. Until its
+  # first tagged release it tracks the default branch; `[tool.uv.sources]` names the repository
+  # and uv.lock pins the resolved commit.
+  "book-ocr",
 ]
 
 [project.optional-dependencies]
@@ -38,7 +38,7 @@ rag = [
   "faiss-cpu>=1.8",
   "scipy>=1.11",
   "sentence-transformers>=3.0",
-  "deepeval>=4.0.6,<5",
+  "deepeval>=4.0.7,<5",
 ]
 # Second SCORING environment for the encoder/reranker bake-offs, never the shipped path. Four
 # roster candidates ship their forward pass as repository code written against the transformers 4.x
@@ -148,6 +148,11 @@ dev = [
   "mcap>=1.4.0",
 ]
 
+[tool.uv.sources]
+# No tag or rev yet: `make lock` resolves the latest default-branch commit. Pin a release tag here
+# once book-ocr publishes one.
+book-ocr = { git = "https://github.com/volod/book-ocr" }
+
 [tool.uv]
 conflicts = [
   # One environment cannot hold two transformers majors, and the legacy encoder pass exists
@@ -187,7 +192,6 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "llb.prompts" = ["templates/**/*.txt", "templates/**/*.prompt.json", "templates/registry.json"]
-"llb.prep.book.pilot_review" = ["worksheet.html", "worksheet.css", "worksheet.js"]
 
 [tool.ruff]
 line-length = 100

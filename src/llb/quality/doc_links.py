@@ -55,7 +55,11 @@ def anchors(path: Path) -> set[str]:
 
 
 def tracked_docs(project_root: Path) -> list[Path]:
-    """Tracked and not-yet-tracked Markdown files, so a new page is checked before it is committed."""
+    """Tracked and not-yet-tracked Markdown files, so a new page is checked before it is committed.
+
+    A page deleted from the working tree but still in the index is not checked: it will not ship,
+    and a link to it is reported by the page that still makes one.
+    """
     listed = subprocess.run(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
         cwd=project_root,
@@ -63,7 +67,8 @@ def tracked_docs(project_root: Path) -> list[Path]:
         text=True,
         check=True,
     )
-    return [project_root / name for name in sorted(set(listed.stdout.split()))]
+    paths = (project_root / name for name in sorted(set(listed.stdout.split())))
+    return [path for path in paths if path.is_file()]
 
 
 def relative_links(doc: Path) -> Iterator[tuple[int, str]]:

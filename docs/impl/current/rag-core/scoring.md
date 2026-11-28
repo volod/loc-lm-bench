@@ -33,9 +33,13 @@ explicitly uses it.
 
 `src/llb/scoring/judge/model.py` owns the calibration gate and outcome policy;
 `src/llb/scoring/judge/scorer.py` normalizes scores and handles empty answers; and
-`src/llb/scoring/judge/deepeval_adapter.py` runs the optional local DeepEval integration. The judge
-enters ranking only when the caller supplies a calibration rho that clears the trust threshold.
-Otherwise it is diagnostic and the declared base quality ranks alone.
+`src/llb/scoring/judge/deepeval_adapter.py` runs the optional local DeepEval integration. Its
+Ukrainian prompts reach the judge through G-Eval's `_get_prompt` hook, which DeepEval has from
+4.0.7; 4.0.6 builds the prompt elsewhere and silently sends its English template, so the `rag`
+extra requires `deepeval>=4.0.7` and `tests/llb/scoring/test_judge.py` asserts the Ukrainian prompt
+on the real metric path. The judge enters ranking only when the caller supplies a calibration rho
+that clears the trust threshold. Otherwise it is diagnostic and the declared base quality ranks
+alone.
 
 `src/llb/scoring/aggregate.py` produces leaderboard rows. RAG base quality is 75% token recall
 (fact coverage) plus 25% token precision (answer-format adherence); `objective` remains token F1

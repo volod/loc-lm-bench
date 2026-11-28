@@ -35,7 +35,7 @@ from llb.core.contracts.artifacts import (
     RecordGranularity,
 )
 
-from llb.prep.corpus.sidecars import REFERENCE_SIDECAR_SUFFIX
+from book_ocr.contracts.projection import REFERENCE_SIDECAR_SUFFIX
 
 CORPUS_DATASET_ID = "llb-staged-corpus"
 DRAFT_DATASET_ID = "llb-draft-bundle"

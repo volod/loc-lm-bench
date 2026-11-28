@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 
-from llb.core.contracts.data_prep.book_structure import ITEM_KINDS
+from book_ocr.contracts.structure import ITEM_KINDS
 from llb.graph.book_inputs import BlockKey, BookDocument, BookSources, PrintedBlock
 from llb.graph.model import UNKNOWN_CONFIDENCE, GraphEdge, GraphMention, GraphNode, KnowledgeGraph
 

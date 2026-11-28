@@ -277,165 +277,115 @@ existing behaviour is unchanged -- this capability adds a lane, it does not gate
 
 An operator often holds the reference literature a workload depends on -- an engineering handbook,
 a design textbook -- only as a poor scan: a PDF of page photographs with no text layer, no outline,
-and no page labels. The first target is a 1,067-page English technical handbook whose every page is
-a greyscale JPEG at roughly 150 dpi, with lines curving toward the gutter, uneven grey backgrounds,
-shadowed and blurred regions, landscape pages, the neighbouring page bleeding into the margin,
-two-column layout, dense formulas with indices and Greek symbols, ruled tables, labelled graphs,
-and cross-references by printed page, figure, table, section, and equation number. Its printed page
-numbers are offset from its PDF page numbers, and nothing in the file records the offset.
+and no page labels. The existing PDF lane ([ingestion](../impl/current/data-prep/ingestion-import.md))
+turns a PDF into one flat document with page-level citation spans, which is enough to chunk and
+retrieve a born-digital file, but on such a scan formulas come out as character soup, tables lose
+their structure, and a misread digit is indistinguishable from a correct one. A retrieval hit
+grounded in that text cannot be checked against the scan, and a gold item drawn from it can carry
+an OCR error as its reference answer.
 
-The existing PDF lane ([ingestion](../impl/current/data-prep/ingestion-import.md)) answers a
-different question. It turns a PDF into ONE flat corpus document with page-level citation spans,
-which is enough to chunk and retrieve, but a person can neither read nor audit it: formulas come out
-as character soup, figures are dropped, tables lose their structure, a misread digit is
-indistinguishable from a correct one, and nothing separates an unreadable passage from an absent
-one. A retrieval hit grounded in such text cannot be checked against the scan, and a gold item drawn
-from it can carry an OCR error as its reference answer.
+Recovery itself is the [book-ocr](https://github.com/volod/book-ocr) library, a separately developed
+and installed product with its own
+[specification](https://github.com/volod/book-ocr/blob/main/docs/design/spec.md): it recovers such a
+book into a page-and-block ledger, a reviewable reading vault, and a corpus projection whose every
+character cites its PDF page and whose every unresolved span is a machine marker. This capability is
+the benchmark's side of that seam:
 
-This capability recovers such a book into two renderings of ONE page-and-block ledger:
+- **`llb book-ocr` is the library's command.** The benchmark mounts the library's own command
+  application; the mount sets the benchmark's data root and adds nothing else, so a recovery run
+  from either command produces the same bytes.
+- **A projected book is a corpus like any other.** It ingests through the mixed-corpus lane, with
+  the projection's page-citation sidecar giving every chunk its PDF pages and its printed-reference
+  sidecar travelling with the document.
+- **Unread text is never evidence.** A gold span that overlaps an unresolved, empty, omitted, or
+  failed-page marker is refused; which reasons refuse is this project's policy over the library's
+  token.
+- **The declared class is enforced here.** The redistribution class the operator declares at
+  projection is each document's licence, and the [egress boundary](#data-egress-boundary) refuses a
+  `local-only` book on every export path.
+- **The book's own references are a retrieval lane.** The printed references the projection
+  records -- citations, index lines, hierarchy -- are a derived source in the
+  [graph lane's](#graph-retrieval-and-ontology) terms, read beside the vector lane on the book's
+  verified items.
 
-- a **reading vault**: a self-contained, Obsidian-compatible Markdown book directory split by
-  chapter and section, with navigation at both ends of every file, a reconstructed table of
-  contents, figure and formula assets in reading order, the book's own cross-references resolved to
-  links, and every passage one click from the scanned page it came from;
-- a **corpus projection**: the same content rendered into the corpus shape this project already
-  ingests -- content-only text with the existing page-citation sidecar -- so the book enters
-  retrieval, drafting, and gold verification like any other document, and a chunk resolves back to
-  its PDF page, its block, and its place in the vault.
-
-Neither rendering is the source of truth; the ledger is. This is the projection principle the
-[acquired-corpus seam](#corpus-provenance-and-acquisition-boundary) follows: a field either consumer
-needs later is added to the ledger and rendered, never patched into one output.
-
-The corpus projection also carries the book's printed REFERENCES as data. A technical book is a
-graph its author already drew. A sentence cites a table, an equation, a figure, a section, or a
-page by number, and the index maps the book's own terms to the pages that treat them. The vault
-turns those references into links for a reader. The projection records each one for a retrieval
-lane: the citation's span in its document and the span of the block it names in that block's
-document, an index line's term and the PDF pages its printed pages map to, and each document's
-place in the hierarchy. A lane can then follow the same edge from a sentence to the evidence it
-names, which matters most where the evidence is a table or a display equation that embeds poorly
-on its own. The projection records only a reference that resolved to one target. An ambiguous
-number or a mapping gap stays the words the page printed and is recorded as unresolved, never
-settled by proximity. These are references the book prints, so they sit inside the boundary below
-rather than being an exception to it. Whether following them retrieves evidence the vector lane
-misses is part of this capability's evaluation. The graph built from them is a derived source in
-the [graph lane's](#graph-retrieval-and-ontology) terms, and it is read on the book's verified
-items.
-
-The load-bearing properties:
-
-- **Every block traces to its page.** The unit of recovery is a block: a page region with a kind
-  (body text, heading, formula, table, figure, caption, footnote, running header, page number,
-  ornament, neighbour-page bleed), a position in reading order, and the PDF page and region it came
-  from. No text reaches either rendering without one. Furniture, ornaments, and bleed are classified
-  and kept in the ledger rather than silently dropped, so what was excluded stays auditable.
-- **Raw recognition is immutable; correction is an overlay.** Each block retains the raw output of
-  every engine and image variant that read it, with engine, model, and parameter identity. A
-  correction -- by agreement across variants, by a model, or by a reviewer -- is a recorded edit over
-  that raw text together with its evidence. Both renderings show the corrected text; the ledger
-  keeps the diff.
-- **Model-assisted correction is evidence-constrained.** A language or vision model may propose
-  replacing a probable misreading where the scan and the surrounding text support it. It may not
-  rewrite, summarise, modernise, reorder, complete, or translate, and it may not supply a value,
-  symbol, caption, reference, or table cell the scan does not show. An edit that changes a digit, a
-  sign, a decimal point, a unit, an index, or a Latin/Greek letter is admitted only on visual
-  evidence from the page region, never on linguistic plausibility alone. A rewrite is detected
-  mechanically -- an edit outside the admitted substitution classes, or past a per-block edit budget
-  -- and refused, not reviewed after the fact.
-- **Uncertainty is shown, never concealed.** A passage the pipeline cannot read reliably is rendered
-  as an explicit uncertainty marker with a link to its PDF page and, where useful, a crop of the
-  region; it enters a page-level quality manifest and a review queue. A recognition confidence is
-  diagnostic evidence for routing to review, never reported as a probability of correctness.
-- **Hierarchy only where evidence holds.** Parts, chapters, sections, and subsections are inferred
-  globally after page-level recovery, from the printed table of contents, heading typography,
-  section numbering, running headers, and page sequence. Where the evidence does not support a
-  hierarchy, the vault falls back to clearly labelled page-range files rather than inventing one.
-  Printed page numbers are reconstructed as a monotone mapping from PDF pages, with gaps and
-  unnumbered pages recorded rather than interpolated silently, because the book's own
-  cross-references and index cite printed pages.
-- **Stable identity and resumability.** File names, asset names (PDF page, in-page ordinal in
-  reading order, and a slug only when one derives reliably), block ids, and link anchors are
-  functions of the ledger, so a rerun with the same inputs and parameters reproduces the book
-  directory byte for byte, and a parameter change re-renders only what it touches. Expensive stages
-  are cached per page under a key of the page-image digest, the stage parameters, and the tool and
-  model identity; an interrupted job resumes without repeating a completed stage, and one failed
-  page fails its own status rather than the job.
-- **The source is never modified.** The PDF is identified by its checksum and copied, linked, or
-  referenced into the book directory by configuration, and under whichever deployment is chosen
-  every page link in the vault resolves. The page-link form is the one the recorded target Obsidian
-  version actually honours, verified rather than assumed, with a rendered-page fallback.
-
-Tool selection is a MEASURED decision, not a property of this specification. Dewarping,
-illumination correction, layout and reading-order analysis, OCR, formula recognition, table
-reconstruction, and model-assisted correction are each served by several maintained local
-candidates whose relative quality on a given scan is not knowable from their documentation. A pilot
-set of 20-30 difficult pages -- chosen from measured page signals to cover curvature, gutter and
-corner text, shadowed backgrounds, dense formulas, irregular tables, multi-column layout, labelled
-diagrams, footnotes, and ordinary pages as a control -- carries a human-verified reference
-transcription. Candidate pipelines, including different pipelines per page class, are compared on
-it against the existing PDF lane, and the selection plus its rationale are recorded in the
-configuration every run echoes. Pilot numbers are selection-set numbers and are labelled as such;
-the review-queue rate of a full run is the out-of-sample reading. Preprocessing is adaptive per page
-and conservative: the original rendering is always retained, and no variant may erase the thin
-strokes that carry a minus sign, a decimal point, an index, or a drawing line.
-
-Recovery feeds the trust chain at its first link and bypasses none of the later ones. A gold item
-drafted over a recovered book is a draft like any other and passes the same human verification, and
-a source span overlapping an unresolved uncertainty marker is refused as gold evidence. The book's
-language is a recorded parameter of the run and of every projected document; whether a corpus in one
-language serves a decision lane in another is settled by the gold set built over it, under the same
-source-span rule, and not by this capability.
+The library's language is a recorded parameter of every projected document; whether a corpus in
+one language serves a decision lane in another is settled by the gold set built over it, under the
+same source-span rule.
 
 ### Reusable library and release gates
 
-A RAG project needs to recover its own scans without taking a dependency on the benchmark,
-its model roster, or its stores. A separately installable book-recovery library owns page
-recovery, the stage and evidence contracts, vault and corpus export, and the recovery commands.
-It exposes a Python API and a CLI. `llb book-ocr` delegates to the library. Corpus ingestion,
-indexing, retrieval evaluation, and benchmark-specific policy remain with the consuming project.
-OCR backends remain selectable dependencies. Installing the library does not fetch model weights.
-The library accepts caller-owned source and output paths and preserves the scan provenance,
-licence, and uncertainty records at the exported artifact boundary.
+The benchmark tracks the library's default branch through a git source until the library tags a
+release, and `uv.lock` pins the commit; a tag replaces the bare source once one exists. The
+library's own release gates -- the verified pilot reference, the sampled queue review, and the
+Obsidian acceptance -- pin a release vault and corpus. The benchmark's gate reads that pinned
+corpus: drafted questions over the projection, each verified by a person against its source span
+and, through the page provenance, against the scan; then the paired vector and printed-reference
+graph readings on those verified items. A change to a pinned artifact invalidates any acceptance
+that covers it.
 
-Implementation and agent-run qualification precede extraction. Agents exercise the whole
-pipeline on planted fixtures, retain candidate ledgers on the frozen pilot, and qualify a
-provisional full-book run for coverage, publication, and resume. During qualification,
-layout geometry and reading order are checked separately from transcription. Recognition must
-keep paragraphs and their continuations in source order across columns, distinguish captions
-and tables from body text, and retain unread or disputed regions for review. An omitted column,
-an ungrounded join, and an altered table value are separate failures.
-
-After extraction, human sign-off binds to the library build, source checksum, pilot selection,
-and release artifacts. The reviewer validates the frozen reference, exercises a sampled review
-queue, verifies the gold set, and audits the release vault in Obsidian. The library uses the
-accepted reference for tool selection and correction adoption. The RAG project compares vector
-and graph retrieval on the accepted gold set. If selection changes the provisional profile,
-produce the release vault and corpus with the selected profile before reviewing them. A change
-to an artifact invalidates any acceptance that covers the changed content. Candidate outputs
-and synthetic gold exercise the tools. Release claims require the human verification they
-depend on. Unresolved spans outside the queue sample remain visible and ineligible as gold.
-
-The library gate installs its wheel in a clean environment without `llb`. An independent
-consumer recovers a synthetic scan through the public API and the standalone CLI, resumes the
-run, and ingests the projection through its artifact contracts. The parity fixture checks the
-library and `llb book-ocr` against the same inputs, including source-page provenance, review
-markers, and stable artifact ids. A wheel that needs the benchmark checkout to install or
-operate, or changes those outputs without a contract decision, fails the extraction gate.
-Release waits for the required human verdicts and the evidence those verdicts enable.
+The seam is held by tests on both sides of each contract the benchmark reads: a parity fixture
+that runs the library's planted synthetic book through `llb book-ocr` and the library's own command
+and requires identical bytes outside run identity and wall-clock fields; contract tests that the
+sidecar names, the citation record, the licence classes, and the marker reasons agree with this
+project's; and consumer tests that ingest, gate, and revise a projected book.
 
 ### Boundary
 
-This capability does not acquire, purchase, or redistribute books, and it makes no
-licence determination: the operator DECLARES the redistribution class when recovering a book, the
-class is recorded on every projected document, and the [egress boundary](#data-egress-boundary)
-enforces it. It produces no searchable PDF, re-typeset edition, or visual imitation of the scan. It
-writes no description, interpretation, or invented caption for an illustration -- a figure is the
-image region the scan shows, with the caption the page prints. It does not translate, summarise, or
-annotate the book's content, and it adds no semantic or concept links beyond the references the book
-itself prints. It does not replace the existing lane for born-digital PDFs, and it does not read
-handwriting. It never commits a page image or recovered text of a copyrighted book to this
-repository: CI exercises the pipeline on synthetic pages with known ground truth.
+This capability does not recover pages, choose recognition tools, review a queue, or render a
+vault -- the library does, under its own specification. It does not acquire, purchase, or
+redistribute books, and it makes no licence determination: the class is the operator's declaration,
+recorded by the library and enforced here. It adds no semantic or concept links beyond the
+references the book itself prints. It never commits a page image or recovered text of a
+copyrighted book to this repository: tests use the library's synthetic fixtures.
+
+## PDF OCR Fallback
+
+The PDF lane ([ingestion](../impl/current/data-prep/ingestion-import.md)) picks one extractor per
+file: PyMuPDF4LLM for a PDF with a text layer, Docling with full-page OCR for one without, keeping
+the attempt that scores best. On a scanned technical book that best attempt is still the flat
+reading [scanned book recovery](#scanned-book-recovery) exists to replace: no column order, no
+formula or table structure, and no marker where a passage was not read, so a gold span can land on
+an OCR error and nothing says so. An operator who drops such a scan into a mixed corpus today has to
+notice, take it out, recover it with `llb book-ocr` by hand, and ingest the projection separately.
+
+This capability makes the [book-ocr](https://github.com/volod/book-ocr) library a fallback engine of
+the PDF lane, so a corpus that mixes born-digital PDFs with scanned books ingests in one pass:
+
+- **Opt-in, by a declared rule.** The fallback runs only when the operator enables it with a
+  book-ocr run profile. It is then a candidate for an image-only PDF -- no embedded text on any page
+  -- whose baseline extraction errors, is too short, or covers fewer of the PDF's pages than a
+  declared floor. A PDF with a text layer is never routed to it, so enabling the fallback changes no
+  document the lane already produces. Every PDF's manifest row records the attempts, the one
+  selected, and the reason the fallback ran or did not.
+- **The projection is what enters the corpus.** A recovered PDF becomes the library's corpus
+  projection: several content documents, each with its page-citation and printed-reference
+  sidecars, instead of one flat file. Each document is listed in the corpus manifest against its
+  source PDF, so page provenance, the gold-span marker refusal, and the reference graph work on it
+  exactly as on a projection ingested by hand.
+- **Licence declared, never guessed.** The projection needs the operator's redistribution class.
+  The fallback takes it from the PDF's governance sidecar (`licence`) or an explicit lane-wide
+  declaration; a PDF with neither is refused the fallback by name, and its baseline result stands.
+- **Expensive work is done once.** A recovery run is hours of GPU time on a long book. Its run
+  directory lives under `$DATA_DIR/book-ocr/`, keyed by the source checksum and the profile, so a
+  second ingest reuses the finished projection without executing a stage, and an interrupted ingest
+  resumes the run rather than restarting it. A dry run reports which PDFs would be recovered and how
+  many pages, and refuses a profile whose engines are not installed before any page is read.
+
+Boundary. The fallback does not review: the queue is written for later review and every unresolved
+span stays a marker. It renders no vault, installs no engine, downloads no model at ingest, and
+selects no recognition tool -- the profile does, from the library's pilot. It does not replace the
+baseline for a PDF with a text layer, nor touch non-PDF sources. It makes no licence determination.
+
+Evaluation. On a fixture corpus of a born-digital PDF, a synthetic image-only scan recovered by the
+library's planted engines, and a scan with no declared class: with the fallback off and on, every
+non-fallback document and its fingerprint are byte-identical; the scan ingests as the projection's
+documents with source-PDF page provenance on every chunk and its markers intact; a gold span over a
+marker is refused; the undeclared scan is refused the fallback and keeps its baseline document; a
+second ingest executes no recovery stage; and an interrupted ingest resumes. Whether the fallback
+becomes part of `auto` by default is read on the verified gold set of a recovered book: paired span
+and page recall and MRR of the fallback corpus against the baseline lane over the same items, under
+the paired-evidence gate. A fallback that does not clear the gate on that book stays opt-in, and the
+negative is recorded with what would reopen it.
 
 ## Corpus Conflict and Governance
 
@@ -1121,12 +1071,11 @@ and licence of every model a graph build used are recorded on that build.
 Heavy or backend-specific dependencies stay behind optional extras and lazy imports. A base install
 can inspect data, plans, and artifacts without importing GPU stacks.
 
-The scanned-book recovery stack is a set of CANDIDATES, not a pinned choice: which engine serves
-which stage and page class is the [pilot's](#scanned-book-recovery) recorded outcome, and a later
-pilot may change it. Each selected engine lives behind its own optional extra -- or, where it pins
-a hardware-matched torch stack the way Marker does, in its own environment -- and every run records
-the engine version and model-weight identity of each stage, because a block read by a different
-model is a different reading.
+Scanned-book recovery is a reused component of this project's own making: the
+[book-ocr](https://github.com/volod/book-ocr) library, a base dependency resolved from its git
+repository and pinned by `uv.lock` to one commit until it tags a release. Its recognition engines
+are its own concern -- each in an isolated environment the library installs -- so none of them is a
+dependency of this project.
 
 One reused component carries an acquisition constraint the others do not, and the constraint is part
 of the contract rather than a packaging detail. tau2-bench publishes no package to an index, so it
@@ -1152,14 +1101,13 @@ scoring -- one upfront consent plus the per-run budget -- and either way the mod
 user is recorded on the run, because a task statement that a frontier model paraphrased into the
 conversation has left the host.
 
-Scanned-book recovery is local by default: rendering, preprocessing, layout, OCR, formula and table
-recognition, and model-assisted correction all run on the host, the last through a local Ollama
-endpoint. An external recognition service -- a hosted formula or OCR API, or a frontier vision
-model -- can materially improve the hardest formula and table regions, and it is admitted only as
-the same opt-in as frontier scoring: one upfront consent plus a per-run budget, with every page
-region it received recorded. A page image sent to such a service is the book itself leaving the
-host, so the recorded redistribution class is checked first and refuses the call for material that
-may not leave, whatever consent was given.
+Scanned-book recovery is local: the book-ocr library runs every stage on the host and sends no
+page image or recovered text anywhere. Its projection records the operator's redistribution class
+as each document's licence, and this boundary enforces it on every export path; a `local-only`
+book never leaves through an export or a frontier lane. A page image sent to an external
+recognition service would be the book itself leaving the host, so such a service is outside the
+library's boundary and would be admitted only as the same opt-in as frontier scoring, after the
+recorded class allows it.
 
 loc-lm-bench measures model security behavior; it is a benchmark, not a production RAG service.
 Runtime guardrails -- prompt-injection filtering of retrieved content, output PII/secret filters,
@@ -1205,7 +1153,9 @@ Four rules settle it, in order:
 
 An explicit operator priority may override rule 4, never rules 1-3. `scanned-book-recovery` sits
 above `artifact-contracts` on that basis: the operator made it the top priority, and none of the
-remaining contract work changes what a book task produces or measures. `corpus-provenance` sits
+remaining contract work changes what a book task produces or measures. `pdf-ocr-fallback` sits at the
+foot of the planned work on the same basis: it is opt-in, so it changes no existing measurement's
+input until its default reading, and the operator scheduled it for later. `corpus-provenance` sits
 above both and is shipped: [corpus projection](../impl/current/book-recovery/corpus-projection.md)
 builds on the redistribution gate it delivered.
 
@@ -1213,7 +1163,7 @@ builds on the redistribution gate it delivered.
 | --- | --- | --- | --- | --- |
 | 1 | `reproducible-environment` | shipped | A fresh environment build reaches a green check suite with no manual repair step | [Overview](../impl/current/overview.md) |
 | 2 | `corpus-provenance` | shipped | A gold-set item and any answer scored against it resolve offline to a specific capture of a specific source URI at a specific time under recorded terms, while a corpus carrying no provenance fields ingests byte-identically to today; a gold-set bundle names the corpus version its spans are valid against and the acquisition run behind that version, or records the absence of one explicitly; a revised upstream document yields a new document version with the superseded version retained and spans labelled against it still resolving, and an in-place update of an acquired document fails rather than succeeding quietly; an export refuses material whose recorded redistribution class forbids it, naming the document, and a fixture fails when that gate is removed | [Acquired-corpus provenance](../impl/current/data-prep/acquired-provenance.md) (against the [acquired-corpus projection](acquired-corpus-projection.md) contract) |
-| 3 | `scanned-book-recovery` | planned | On a frozen pilot set of 20-30 difficult pages with a human-verified reference transcription: character and word error, missing and duplicated text, reading-order agreement, formula fidelity after LaTeX normalization with every rendered formula parsing, table-structure similarity, figure-boundary overlap and caption association, and printed-page mapping accuracy, each reported per page class beside the existing PDF lane on the same pages, with the dangerous-substitution rate (digit/letter, minus/dash, decimal point, Latin/Greek, index, unit, bracket, equation number) reported separately and never folded into an average; model-assisted correction adopted only when it lowers error on the pilot without raising the dangerous-substitution rate, with the correct raw tokens it made wrong counted apart from the errors it fixed; a full run accounts for every input page, reaches every content file from the table of contents, keeps every previous/next link reciprocal, resolves every link, anchor, and embed, renders no uncertain span without its marker and review-queue entry, and re-renders byte-identically after resuming from an interruption; the corpus projection ingests with source-PDF page provenance on every chunk, refuses a gold span over an unresolved marker, carries exactly the printed references the vault links with every ambiguous or unresolved citation recorded as such and no reference the book does not print, and its retrieval over verified book items is reported beside the existing lane's conversion of the same book; a graph derived from those printed references alone carries no edge the book does not print and is read beside the vector lane over the same projection on the same verified items, split by whether an item's evidence includes a table, equation, or figure block, and a graph that separates on no slice is recorded as the book's references buying nothing for retrieval there; a pipeline that beats the existing lane on no page class is recorded as buying nothing there, and that lane stays the recovery engine; the independently installed recovery wheel passes the public API and CLI parity fixture, and the required reviewer verdicts and paired readings bind to the same release artifacts | [Scanned book recovery](../impl/current/book-recovery.md) (run and block ledgers, page variants, pilot selection and scoring, review, structure and vault rendering; the remaining work is in [the plan](../impl/plan.md)) |
+| 3 | `scanned-book-recovery` | planned | `llb book-ocr` produces byte-identical runs, vaults, and corpora to the library's own command from the same inputs outside run identity and wall-clock fields; the sidecar names, page-citation record, licence classes, and marker reasons the library writes agree with this project's contracts; a projected book ingests idempotently with source-PDF page provenance on every chunk, refuses a gold span over an unresolved marker, and refuses egress of a `local-only` document; over the library's pinned release corpus, an accepted gold set verified against the scan through page provenance, with retrieval reported beside the existing lane's conversion of the same book, and a graph derived from the printed references alone that carries no edge the book does not print, read beside the vector lane on the same verified items and split by whether an item's evidence includes a table, equation, or figure block -- a graph that separates on no slice is recorded as the book's references buying nothing for retrieval there | [Scanned book recovery](../impl/current/book-recovery.md) (the library dependency, ingest of a projection, and the retrieval and graph readings; recovery itself is the [book-ocr library](https://github.com/volod/book-ocr); the remaining work is in [the plan](../impl/plan.md)) |
 | 4 | `artifact-contracts` | planned | Every in-scope durable producer and consumer resolves through a registered `schema_id` and semantic `schema_version`; current project-owned records round-trip through their Pydantic models and generated JSON Schema, registered older fixtures migrate to the same canonical meaning or their declared refusal, unsupported future versions fail before downstream action, schema drift without a version and migration declaration fails CI, and an external fixture validates the exported schema and dataset catalog without importing `llb` | [Versioned data and artifact contracts](#versioned-data-and-artifact-contracts) (the contract; the work is in [the plan](../impl/plan.md)) |
 | 5 | `gold-data` | shipped | Split validation on the committed fixture; human verification gate with experiment-derived acceptance thresholds; multi-annotator adjudication | [Data prep](../impl/current/data-prep.md) |
 | 6 | `entity-resolution` | planned | Paired graph-lane recall at k and MRR over the same source spans before and after node clustering; linkage precision/recall against a reviewer-labelled merge set, with the operating threshold read off that labelled accuracy curve; a threshold that lifts no lane metric is recorded as a negative result rather than adopted; for relation surfaces, each relation-scoped axiom's checked population with and without the proposed predicate overlay, an inverse pair proposed as an inverse and never merged, and graph retrieval identical with the overlay named | [Entity resolution](../impl/current/entity-resolution.md) (the linkage seam, the gold-item shadow lane, and the graph node lane; the remaining identity decisions are in [the plan](../impl/plan.md)) |
@@ -1232,7 +1182,8 @@ builds on the redistribution gate it delivered.
 | 19 | `operator-review-tooling` | shipped | Ledger compatibility across adapters; measured reviewer throughput per decision domain | [Review workbench](../impl/current/review-workbench.md) |
 | 20 | `category-suites` | shipped | Per-tier task and data contracts kept separate; no blended board row | [Category suite](../impl/current/category-benchmark-suite.md) |
 | 21 | `simulated-user-dialogue` | planned | A case's reward decomposes into the components it declares as gating and recomputes from the saved simulation bundle alone; the user-simulator model and endpoint are recorded per run and a comparison whose cases were answered against different ones is refused rather than mixed; success across repeated trials is published as an interval, never a point estimate; the external-suite lane reproduces the suite's published numbers under its pinned tag and appears in no localized or private board row; a localized Ukrainian domain preserves every case's target end state under replay of its reference trajectory; and a lane that separates no models the single-actor agentic tier already ranks apart is recorded as buying nothing there rather than adopted | [Simulated-user dual-control workloads](#simulated-user-dual-control-workloads) (the contract; the work is in [the plan](../impl/plan.md)) |
-| 22 | `documentation-integrity` | shipped | `make lint-md` (style plus every relative link and anchor landing) and `make lint-spec-plan` (this registry against the plan, the task shape and lane statuses, `Requires` prerequisites, ordering, and forward-only plan wording), each refusing its synthetic fixtures while the shipped tree passes | [Overview](../impl/current/overview.md) |
+| 22 | `pdf-ocr-fallback` | planned | With the fallback off and on, every document a PDF with a text layer produces, and its fingerprint, is byte-identical; a qualifying image-only scan ingests as the book-ocr projection's documents with source-PDF page provenance on every chunk and its markers intact, a gold span over a marker is refused, a scan with no declared class is refused the fallback by name and keeps its baseline document, and a second ingest executes no recovery stage; on the verified gold set of a recovered book, the fallback joins `auto` by default only if paired span recall clears the paired-evidence gate against the baseline lane with no page-recall regression -- otherwise it stays opt-in and the negative is recorded with what would reopen it | [PDF OCR fallback](#pdf-ocr-fallback) (the contract; the work is in [the plan](../impl/plan.md)) |
+| 23 | `documentation-integrity` | shipped | `make lint-md` (style plus every relative link and anchor landing) and `make lint-spec-plan` (this registry against the plan, the task shape and lane statuses, `Requires` prerequisites, ordering, and forward-only plan wording), each refusing its synthetic fixtures while the shipped tree passes | [Overview](../impl/current/overview.md) |
 
 ## Extending This Specification
 

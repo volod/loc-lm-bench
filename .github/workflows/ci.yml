@@ -11,7 +11,7 @@
 # local `make ci` runs against. The earlier `uv pip install -e ".[dev]"` re-resolved to whatever
 # was newest on PyPI, which let CI fail on lint/type errors that no local venv could reproduce
 # (e.g. a numpy minor bump changing an inferred dtype under mypy). `--locked` also fails fast if
-# uv.lock has drifted from pyproject.toml -- refresh it with `uv lock` and commit the result.
+# uv.lock has drifted from pyproject.toml -- refresh it with `make lock` and commit the result.
 #
 # `make ci-github` runs the pytest group `-m "not slow and not heavy_env"`: intrinsically
 # expensive tests carry `@pytest.mark.slow` (run only locally via `make test`), and quick tests
