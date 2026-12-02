@@ -193,13 +193,20 @@ Transformers or on the PaddlePaddle framework, RapidOCR, OCRmyPDF, page-dewarp, 
 its own torch, ONNX Runtime, or PaddlePaddle build, and several would fight over one environment.
 They install as isolated uv virtualenvs under `$DATA_DIR/venvs/book-<env>/`, never into `.venv`:
 
-    make book-survey-install                          # light, mineru, docling, marker, paddle, paddle-fw
+    make book-survey-install                          # all nine, including the pdf-* evaluation lanes
     make book-survey-install BOOK_SURVEY_ENVS=light   # one environment
 
 Each resolves exact top-level pins as of the survey cutoff (`uv pip install --exclude-newer`), so a
 rerun installs the same set; a vendor index that publishes no upload dates (the PaddlePaddle CUDA
-wheels) is exempted per package, and its exact pin is what fixes it. The full resolution is frozen
-to `llb-freeze.txt` in each environment. uv's cache for these installs defaults to
+wheels, the PyTorch CPU wheels of the `pdf-docling` and `pdf-unstructured` lanes) is exempted per
+package, and its exact pin is what fixes it. At the pinned library those vendor indexes are passed
+whole, and uv prints a `missing an upload date` warning for each common package they mirror
+(Pillow, SymPy, NumPy, and the like), drops that file, and installs the dated PyPI copy, so the
+cutoff still holds. Once the pin reaches the book-ocr change that takes only the pinned packages
+from each vendor index, the warnings stop. The full resolution is frozen to `book-ocr-freeze.txt`
+in each environment; an environment installed before the library's namespace rename holds
+`llb-freeze.txt` instead, and the library then reads its dewarper version as `installed`, so
+reinstall it once with the same command. uv's cache for these installs defaults to
 `$DATA_DIR/cache/uv` (an explicit `UV_CACHE_DIR` wins), and every model the tools download goes
 under `$DATA_DIR/cache/book-survey/` -- together they run to tens of gigabytes, which must not land
 on the home directory's filesystem. The environments, their pins, and what each candidate is for:

@@ -16,18 +16,15 @@ a side effect. Pinning a release tag replaces the bare source once the library p
 The library brings OpenCV (pinned `opencv-python-headless==5.1.0.95`) and PyMuPDF `<2`; neither
 is declared here any more.
 
-On 2026-11-28, `make lock` added `book-ocr` 0.1.0 at commit `4c6b1bb` -- book-ocr's `main` after
-the extraction was merged -- and moved no other package; `make venv` installed it from that commit
-(not editable), and `make lock-drift` reported every declared package on the lock.
-
-With that install, `make ci` passed on 2026-11-28 (4,996 tests, 4 skipped). The full `make test`
-passed every test but one, 5,044 of 5,045: the GPU-guard scan of installed packages expects the
-vLLM stack (`cutlass`), which only `make venv` with vLLM enabled builds and which this venv never
-held -- a host fact, not the library's. A fresh `uv sync --locked --extra dev` on Python 3.12, as
-GitHub CI installs, resolved the same commit and passed the book seam, gold-set, and data-prep
-tests under CI's marker selection (492 passed). Syncing to the lock also exposed an off-lock
-DeepEval 4.0.7 the judge's Ukrainian prompts depend on; the `rag` extra now requires it
-([scoring](../rag-core/scoring.md)).
+On 2026-12-02, `make lock-book-ocr` moved the pin from `4c6b1bb` (the extraction) to `a1678be`,
+book-ocr's `main` after its Stage 1 namespace rename and source-ontology work, and moved no
+other package; the library's new `rdflib` requirement was already on the lock. `make venv`
+installed that commit (not editable). The rename changed every identifier this project reads
+except the shared `llb.pdf-citations` record: references are `book-ocr.references`, markers are
+`{{book-ocr-marker:...}}`, and stage tool identities start with `book-ocr`, so every run and
+projection written by the earlier pin is invalid -- the library refuses to resume such a run.
+Re-run the recovery and re-project before ingesting again
+([adoption record](../../records/0003-adhoc-book-ocr-contract-adoption.md)).
 
 For local co-development before a library change is pushed, install the sibling checkout into the
 venv without touching the lock: `uv pip install --no-deps -e <book-ocr-checkout>`. `make venv`
@@ -40,20 +37,20 @@ Every `book_ocr` import, against the library's
 
 | Import | Where | On the interface |
 | --- | --- | --- |
-| `cli.book_app` | the mount | yes |
-| `contracts.projection`, `contracts.references`, `contracts.markers` | ingest, fingerprints, bundles, the graph, the marker policy, the artifact registry | yes, the export contracts |
+| `cli.book_app`, `cli.context.set_stage_registry` | the mount; the parity test injects the planted engines under both command paths | yes |
+| `contracts.projection` (`BOOK_OCR_PARSER`, sidecar suffixes), `contracts.references` (`BookReferences`, `REFERENCES_SCHEMA_ID`), `contracts.markers`, `contracts.structure.ITEM_KINDS` | ingest, fingerprints, bundles, the cited-corpus reader, the graph, the marker policy, the artifact registry | yes, the export contracts |
+| `contracts.catalog` (`read_current`, `schema_exports`) | tests: the status JSON as a current record; the registered references schema against the library's | yes |
 | `contracts.review.QUEUE_SCHEMA_ID`, `contracts.review.ReviewQueueEntry` | review registry and workbench adapter | yes, a registered record family |
+| `review.constants` (decision verbs), `review.io.read_queue`, `review.io.queue_path` | the workbench adapter and tests | yes, the Python API |
 | `review.decide.apply_review_decision`, `project.build.project_corpus`, `structure.build.build_structure`, `review.build.build_review_queue`, `runner.resume_run` | the workbench adapter and tests | yes, the Python API |
-| `testing.*` | tests | yes, the consumer fixtures |
-| `project.constants.PARSER` | `src/llb/rag/cited_corpus.py`: recognizes a projected document by its citation `parser` | no |
-| `review.constants`, `review.io.read_queue` | `src/llb/review/adapters/book_queue.py`: decision verbs, kind order, reading the queue | no |
-| `contracts.structure.ITEM_KINDS` | `src/llb/graph/book_references.py`: the technical citation kinds | no; a record family this project otherwise never reads |
-| `runner.default_registry` (monkeypatched) | `tests/llb/book_ocr/test_book_ocr_parity.py`: injects the planted engines under both commands | no |
-| `project.spans`, `project.write`, `ledger.assemble`, `resolve.*`, `contracts.resolve` | `tests/llb/rag/book_fixture.py`, `tests/llb/review/test_book_queue_adapter.py`: plant a projection, make an orphaned decision | no |
+| `testing.*` (`synthetic_book`, `synthetic_pages`, `review_run`, `project_sample`, `scan`) | tests | yes, the consumer fixtures |
+| `project.spans`, `project.write` | `tests/llb/rag/book_fixture.py`: plants a projection bound to a generated PDF's digest | no |
 
-Each "no" is an export the library owes rather than code to copy here; book-ocr's
-`book-ocr-library-extraction-audit` carries the list. Until it lands, an upgrade that moves one of
-these names fails this project's tests, which is where it should fail.
+The one "no" is a test fixture that binds a planted projection to a source PDF's digest, which the
+pinned `testing.projected.write_projected_document` cannot express. book-ocr's
+`book-contract-namespace` work adds `source` and `source_sha256` to it; move the fixture onto it
+when the pin reaches that change. Until then an upgrade that moves one of those names fails this
+project's tests, which is where it should fail.
 
 ## `llb book-ocr`
 
@@ -63,7 +60,10 @@ data root: its callback sets `DATA_DIR` to this project's absolute data root
 (`llb.core.paths.resolve_data_dir`, which reads `.env` and resolves against the project root)
 before a subcommand runs, so runs, survey environments, and engine logs land under this project's
 `$DATA_DIR`. The `make book-ocr*` and `make book-survey-*` targets in `make/data-prep/book.mk` run
-through the mount.
+through the mount. Engine environments therefore live under this project's
+`$DATA_DIR/venvs/book-<env>/`; one installed before the library's rename records its resolution
+as `llb-freeze.txt` rather than `book-ocr-freeze.txt`, and the library then reads the dewarper
+version as `installed`, so reinstall it once with `make book-survey-install`.
 
 ## What stays here
 
@@ -73,8 +73,8 @@ through the mount.
 | `src/llb/review/adapters/book_queue.py` | The review workbench adapter: shows a queue entry and writes the decision through `book_ocr.review.decide.apply_review_decision` |
 | `src/llb/graph/book_inputs.py`, `book_references.py`, `book_store.py` | The printed-reference graph over a projection |
 | `src/llb/rag/cited_corpus.py`, `src/llb/rag/book_comparison/` | The paired retrieval and graph readings |
-| `src/llb/artifacts/data_prep/families.py` | Registers `llb.book-references` from the library's model, because ingest and corpus bundles carry the sidecar |
-| `src/llb/goldset/markers.py` | Which marker reasons refuse a gold span |
+| `src/llb/artifacts/data_prep/families.py` | Registers the library's `book-ocr.references` family under its own id and model, because ingest and corpus bundles carry the sidecar; its schema export is byte-identical to the library's |
+| `src/llb/goldset/markers.py` | Which marker reasons refuse a gold span; a reason this project has not admitted refuses |
 
 The library's 18 run families are not registered here: nothing in this project reads a run's
 internal records; their schemas live with the library.
@@ -83,14 +83,32 @@ internal records; their schemas live with the library.
 
 | Test | What it holds |
 | --- | --- |
-| `tests/llb/book_ocr/test_book_ocr_parity.py` | One planted synthetic book through run, review queue, structure, render, validate, and project under `llb book-ocr` and under the library's own `book-ocr`: every byte of the run, the vault, and the corpus identical except the run id and wall-clock fields |
-| `tests/llb/book_ocr/test_book_ocr_contracts.py` | The sidecar suffixes, citation fields, licence classes, and marker reasons the library writes agree with this project's contracts; a projected citation sidecar validates as `PdfCitations` |
+| `tests/llb/book_ocr/test_book_ocr_parity.py` | One planted synthetic book through run, review queue, structure, render, validate, and project under `llb book-ocr` and under the library's own `book-ocr`, both given the planted engines by the library's supported `set_stage_registry`: every byte of the run, the vault, and the corpus identical except the run id and wall-clock fields, and the mount's data root in effect |
+| `tests/llb/book_ocr/test_book_ocr_contracts.py` | The sidecar suffixes, citation fields, licence classes, and marker reasons agree with this project's contracts; every library reason has an explicit gold-span decision and an undecided one refuses; a projected citation sidecar validates as `PdfCitations`; the registered references schema equals the library's published schema byte for byte; a staged projection's bundle reads every citation and references sidecar through the registry |
 | `tests/llb/book_ocr/test_book_projection_ingest.py`, `test_book_synthetic_ingest.py` | Ingest, chunk provenance, gold-span refusal, egress refusal, and revisions ([book corpus projection](corpus-projection.md)) |
-| `tests/llb/review/test_book_queue_adapter.py` | The workbench resumes at the first pending entry, shows an orphaned decision's old text, and writes the same bytes as the library's decision writer |
-| `tests/llb/cli/test_cli_book_ocr.py` | `llb book-ocr run`, `status`, and resume through the mount |
+| `tests/llb/review/test_book_queue_adapter.py` | The workbench resumes at the first pending entry, shows the old text of the library's orphaned-decision fixture, and leaves every file of the run byte-identical to the library's decision writer |
+| `tests/llb/cli/test_cli_book_ocr.py` | `llb book-ocr run`, `status`, and resume through the mount; the status JSON reads as a current library record |
 
-On 2026-11-28, on the RTX PRO 3000 Blackwell laptop host (Intel Core Ultra 7 265HX), CPU only,
-the parity fixture passed with the library installed from its sibling checkout: the two command
-paths agreed on every cache key, block id, vault file, and corpus file, and differed only in the
-run id, `created_at`, `duration_s`, event timestamps, `capture_time`, and the absolute `run_dir`.
-A difference anywhere else would overturn it.
+On 2026-12-02, on the RTX PRO 3000 Blackwell laptop host (Intel Core Ultra 7 265HX, CPython
+3.13.18), with the pinned `a1678be` installed, every test above passed, and each test added that
+day failed once with its seam broken on purpose: a mount that adds an engine plant, a references
+URN in this project's namespace, the references sidecar bound to the citations contract, and a
+marker policy that admits an undecided reason. The same suite also passed with book-ocr's working
+tree installed in place of the pin. A difference in parity outside the run id and wall-clock
+fields, or a library field rename the contract test misses, would overturn it.
+
+The same day the mounted command ran the library's release-candidate MinerU Standard profile
+(MinerU 4.2.3, on the NVIDIA GPU through WebGPU and llama.cpp) on six frozen-pilot pages of the
+1,067-page handbook scan -- PDF 18, 131, 258, 768, 963, and 1006: a plain page, an upside-down
+page, dense formulas, a large table with diagrams, a table at the gutter, and the index.
+`make book-ocr` recovered all six with 36 of 36 stages done in 49 s wall (45.6 s of it the
+engine, 102 blocks); the review queue, structure, render, and validate targets passed with zero
+findings, and `make book-ocr-project` wrote 7 `local-only` documents. `make ingest-corpus`
+ingested 7 of 7; the cited-corpus reader verified each citation partition, 62 of 62 chunks carry
+PDF pages, all within the six, the corpus bundle read 7 citation and 7 references sidecars
+through the registry, and the egress gate refused all 7 documents. The library's standalone
+`book-ocr`, run with `--reuse-from` on the mounted run, reused 36 of 36 stages -- every cache key
+agreed -- and its vault and corpus were byte-identical apart from the run id, the wall clock, and
+the processing report's reuse counts. The real run planted no unresolved marker (MinerU reports no
+confidence), so the marker refusal rests on the synthetic tests. A stage the standalone run had to
+recompute would overturn the key parity.

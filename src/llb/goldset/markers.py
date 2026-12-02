@@ -4,6 +4,10 @@ The book-ocr projection writes an uncertainty marker as a machine token, not as 
 format is the library's (`book_ocr.contracts.markers`). Which reasons refuse a gold span is this
 project's policy: a span over an unresolved, empty, omitted, or failed region is not evidence,
 because those characters were never adopted from the scan.
+
+The policy fails closed. A low-confidence or orphaned marker prefixes text the library kept, and a
+blank page has none, so those three are admitted by name; every other reason refuses, including
+one a later library release adds before this project has decided about it.
 """
 
 import json
@@ -14,12 +18,18 @@ from book_ocr.contracts.markers import MARKER
 from llb.prep.pdf.model import PDF_CITATION_SUFFIX
 
 REFUSED_MARKER_REASONS = frozenset({"unresolved", "empty", "omission", "page-failed"})
+ADMITTED_MARKER_REASONS = frozenset({"low-confidence", "orphaned", "blank"})
+
+
+def refuses_span(reason: object) -> bool:
+    """Whether a marker with ``reason`` refuses a gold span over it: any reason not admitted."""
+    return reason not in ADMITTED_MARKER_REASONS
 
 
 def marker_overlap(text: str, start: int, end: int) -> str | None:
     """The unresolved token overlapping ``[start, end)``, if any."""
     for match in MARKER.finditer(text):
-        if match.group(1) not in REFUSED_MARKER_REASONS:
+        if not refuses_span(match.group(1)):
             continue
         if match.start() < end and match.end() > start:
             return match.group(0)
@@ -85,7 +95,7 @@ def _marker_rows(markers: object) -> list[dict[str, object]]:
 
 
 def _refused_overlap(marker: dict[str, object], start: int, end: int) -> str | None:
-    if marker.get("reason") not in REFUSED_MARKER_REASONS:
+    if not refuses_span(marker.get("reason")):
         return None
     span = _char_span(marker)
     if span is None or span[0] >= end or span[1] <= start:

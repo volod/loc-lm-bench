@@ -16,15 +16,9 @@ from book_ocr.review.decide import apply_review_decision
 from book_ocr.review.io import queue_path
 from book_ocr.runner import resume_run
 from book_ocr.structure.build import build_structure
-from book_ocr.testing.synthetic_book import (
-    COLUMNS,
-    DISPUTE,
-    DISPUTE_TEXT,
-    LEFT_COLUMN,
-    begin,
-    make_registry,
-    write_scan,
-)
+from book_ocr.contracts.markers import MARKER_PREFIX
+from book_ocr.testing.synthetic_book import begin, make_registry, write_scan
+from book_ocr.testing.synthetic_pages import COLUMNS, DISPUTE, DISPUTE_TEXT, LEFT_COLUMN
 
 from llb.goldset.schema import GoldItem, SourceSpan
 from llb.goldset.validate import validate_items
@@ -33,7 +27,7 @@ from llb.rag.chunking.corpus import chunk_corpus
 from llb.rag.page_metadata import annotate_page_metadata
 from llb.rag.vector_store.lexical_index import LexicalIndex
 
-_UNRESOLVED = "{{llb-marker:unresolved:"
+_UNRESOLVED = f"{MARKER_PREFIX}unresolved:"
 
 
 def _project(run: Path, corpus: Path) -> int:

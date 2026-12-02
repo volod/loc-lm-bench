@@ -6,16 +6,17 @@ from pathlib import Path
 
 import fitz
 import numpy as np
-
-from llb.goldset.schema import GoldItem, SourceSpan, dump_goldset
+from book_ocr.contracts.markers import marker_token
 from book_ocr.project.spans import Fragment, assemble
 from book_ocr.project.write import ProjectedDocument, write_document
+
+from llb.goldset.schema import GoldItem, SourceSpan, dump_goldset
 
 N_ITEMS = 12
 N_MISSING = N_ITEMS // 2
 DECOY_PAGE = N_ITEMS + 1
 MDE = 0.25
-MARKER = "{{llb-marker:unresolved:p0013-b0000:0-1}}"
+MARKER = marker_token("unresolved", "p0013-b0000", 0, 1)
 _QUERY = re.compile(r"\bquery([0-9]{2})\b")
 
 

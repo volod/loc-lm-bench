@@ -29,7 +29,7 @@ from llb.core.contracts.data_prep.conflicts import (
     ConflictStageInputsV6,
     STAGE_INPUTS_SCHEMA_ID,
 )
-from book_ocr.contracts.references import BookReferences
+from book_ocr.contracts.references import REFERENCES_SCHEMA_ID, BookReferences
 from llb.core.contracts.data_prep.corpus import CorpusManifest, PdfCitations, PdfCorpusManifest
 from llb.core.contracts.data_prep.external_draft import (
     ExternalDraftItemRow,
@@ -248,7 +248,9 @@ def data_prep_definitions() -> tuple[ContractDefinition, ...]:
             legacy_version="1.0.0",
         ),
         ContractDefinition(
-            schema_id="llb.book-references",
+            # The library owns this family and its id; staged corpora and bundles carry the
+            # sidecar, so the registry reads and validates it under the library's own identity.
+            schema_id=REFERENCES_SCHEMA_ID,
             description="Printed citations, index lines, and hierarchy place of one projected document.",
             current_version="1.0.0",
             models={"1.0.0": BookReferences},

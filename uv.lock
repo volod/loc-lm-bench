@@ -1021,7 +1021,7 @@ wheels = [
 [[package]]
 name = "book-ocr"
 version = "0.1.0"
-source = { git = "https://github.com/volod/book-ocr#4c6b1bbdf317d450d77a3618cf5c67e33ccc5cbe" }
+source = { git = "https://github.com/volod/book-ocr#a1678be13fede481f59d0db7e25a44550415ccd1" }
 dependencies = [
     { name = "httpx" },
     { name = "numpy" },
@@ -1030,6 +1030,7 @@ dependencies = [
     { name = "pydantic", version = "2.13.4", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-3-llb-dev' or extra == 'extra-3-llb-encoders-legacy' or extra == 'extra-3-llb-rag' or extra == 'extra-3-llb-rag-chroma' or extra == 'extra-3-llb-rag-lancedb' or extra != 'extra-3-llb-crewai'" },
     { name = "pymupdf" },
     { name = "pyyaml" },
+    { name = "rdflib" },
     { name = "typer", version = "0.21.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-3-llb-crewai' or (extra == 'extra-3-llb-encoders-legacy' and extra == 'extra-3-llb-rag')" },
     { name = "typer", version = "0.24.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-3-llb-dev' or extra == 'extra-3-llb-encoders-legacy' or extra == 'extra-3-llb-rag' or extra == 'extra-3-llb-rag-chroma' or extra == 'extra-3-llb-rag-lancedb' or extra != 'extra-3-llb-crewai'" },
 ]

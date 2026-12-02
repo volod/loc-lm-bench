@@ -3,8 +3,9 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from book_ocr.contracts.projection import BOOK_OCR_PARSER as PROJECTION_PARSER
+
 from llb.core.contracts.data_prep.corpus import PdfCitations, PdfPageCitationRecord
-from book_ocr.project.constants import PARSER as PROJECTION_PARSER
 from llb.rag.chunking.corpus import iter_docs
 from llb.rag.page_metadata import citation_sidecar_path
 

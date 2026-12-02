@@ -2,10 +2,11 @@
 
 import json
 
+from book_ocr.contracts.catalog import read_current
+from book_ocr.testing.scan import make_scan
 from typer.testing import CliRunner
 
 from llb.cli import app
-from book_ocr.testing.scan import make_scan
 
 RUNNER = CliRunner()
 
@@ -51,7 +52,8 @@ def test_run_then_status_then_resume(tmp_path):
     )
     assert "p0001" not in status.output
     manifest = json.loads(RUNNER.invoke(app, ["book-ocr", "status", str(run), "--json"]).output)
-    assert manifest["schema_id"] == "llb.book-ocr-page-manifest" and manifest["n_pages"] == 6
+    # The status JSON is a current record of a family the library registers, read by its catalog.
+    assert read_current(manifest).model_dump()["n_pages"] == 6
 
     resumed = RUNNER.invoke(app, ["book-ocr", "run", "--resume", str(run)])
     assert resumed.exit_code == 0, resumed.output

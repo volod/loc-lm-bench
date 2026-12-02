@@ -123,7 +123,7 @@ book-survey-list: ## List the surveyed recovery-tool candidates per stage (BOOK_
 	@test -x "$(PY)" || { echo "ERROR: .venv missing -- run 'make venv' first"; exit 1; }
 	@$(PY) -m llb.main book-ocr survey list $(if $(BOOK_SURVEY_STAGE),--stage "$(BOOK_SURVEY_STAGE)",)
 
-book-survey-install: ## Install the isolated survey environments under DATA_DIR/venvs/book-<env> (BOOK_SURVEY_ENVS=all|light,mineru,docling,marker,paddle,paddle-fw)
+book-survey-install: ## Install the isolated survey environments under DATA_DIR/venvs/book-<env> (BOOK_SURVEY_ENVS=all|light,mineru,docling,marker,paddle,paddle-fw,pdf-docling,pdf-unstructured,pdf-markitdown)
 	@test -x "$(PY)" || { echo "ERROR: .venv missing -- run 'make venv' first"; exit 1; }
 	@bash -c 'export UV_CACHE_DIR="$${UV_CACHE_DIR:-$(DATA_DIR)/cache/uv}"; \
 		source "$(PROJECT_ROOT)/scripts/shared/common.sh"; llb_load_env; \
