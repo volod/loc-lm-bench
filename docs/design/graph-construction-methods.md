@@ -35,7 +35,7 @@ against its published benchmark.
   project has planned.
 - **A recovered book's projection carries its cross-references only as words.** The vault links
   `see Table 4-2` to the table; the retrieval corpus does not
-  ([cross-references](../impl/current/book-recovery/structure-and-rendering.md#cross-references),
+  ([cross-references](https://github.com/volod/book-ocr/blob/main/docs/impl/current/book-recovery/structure-and-rendering.md#cross-references),
   [corpus projection](../impl/current/book-recovery/corpus-projection.md)).
 
 ## The methods
@@ -64,7 +64,7 @@ It answers a weakness that is specific to technical text. A numeric table or a d
 embeds poorly and sits in its own projected document, while the sentence that needs it embeds well.
 A vector lane therefore retrieves the citing sentence without the evidence it cites, and one
 `cites` hop delivers it. The projection records those references beside each document
-([corpus projection](../impl/current/book-recovery/corpus-projection.md#printed-references)).
+([printed references](https://github.com/volod/book-ocr/blob/main/docs/impl/current/book-recovery/corpus-projection.md#printed-references)).
 The [printed-reference graph reading](../impl/current/book-recovery/corpus-projection.md#printed-reference-graph-reading)
 compares the graph and vector lanes over the same projection.
 

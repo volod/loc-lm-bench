@@ -5,9 +5,9 @@ from pathlib import Path
 import numpy as np
 
 from llb.goldset.schema import GoldItem, dump_goldset
-from llb.prep.book.project.build import project_corpus
-from llb.prep.book.structure.build import build_structure
-from tests.llb.prep.book.synthetic_book import begin, make_registry, write_scan
+from book_ocr.project.build import project_corpus
+from book_ocr.structure.build import build_structure
+from book_ocr.testing.synthetic_book import begin, make_registry, write_scan
 from tests.llb.rag.book_fixture import source_span
 
 CITING = "The ignition load is documented in Table 2-1."

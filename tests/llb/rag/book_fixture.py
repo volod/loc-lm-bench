@@ -1,5 +1,6 @@
 """A planted two-lane book with six missing and six surviving evidence spans."""
 
+import hashlib
 import re
 from pathlib import Path
 
@@ -7,9 +8,8 @@ import fitz
 import numpy as np
 
 from llb.goldset.schema import GoldItem, SourceSpan, dump_goldset
-from llb.prep.book.project.spans import Fragment, assemble
-from llb.prep.book.project.write import ProjectedDocument, write_document
-from llb.prep.book.source import sha256_file
+from book_ocr.project.spans import Fragment, assemble
+from book_ocr.project.write import ProjectedDocument, write_document
 
 N_ITEMS = 12
 N_MISSING = N_ITEMS // 2
@@ -71,7 +71,7 @@ def write_inputs(root: Path) -> tuple[Path, Path, Path, Path]:
         licence="redistributable",
         language="en",
         source="another-path/planted.pdf",
-        digest=sha256_file(pdf),
+        digest=hashlib.sha256(pdf.read_bytes()).hexdigest(),
         run_id="planted",
         captured="2000-01-01T00:00:00Z",
         references="{}",

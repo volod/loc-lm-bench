@@ -5,7 +5,7 @@ import json
 from typer.testing import CliRunner
 
 from llb.cli import app
-from tests.llb.prep.book._scan_factory import make_scan
+from book_ocr.testing.scan import make_scan
 
 RUNNER = CliRunner()
 

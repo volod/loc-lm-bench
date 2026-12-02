@@ -4,10 +4,10 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from llb.core.contracts.data_prep.book_references import BookReferences, ReferenceTarget
-from llb.goldset.markers import MARKER
+from book_ocr.contracts.references import BookReferences, ReferenceTarget
+from book_ocr.contracts.markers import MARKER
 from llb.graph.model import GraphMention
-from llb.prep.corpus.sidecars import REFERENCE_SIDECAR_SUFFIX
+from book_ocr.contracts.projection import REFERENCE_SIDECAR_SUFFIX
 from llb.rag.cited_corpus import CitedDocument, load_cited_documents
 
 type BlockKey = tuple[str, str, int, int]

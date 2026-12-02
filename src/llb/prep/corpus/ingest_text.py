@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-from llb.prep.corpus.sidecars import REFERENCE_SIDECAR_SUFFIX
+from book_ocr.contracts.projection import REFERENCE_SIDECAR_SUFFIX
 from llb.prep.pdf.model import PDF_CITATION_SUFFIX, PDF_SUFFIX
 from llb.prep.pdf.reuse import _sha256_file
 from llb.prep.corpus.governance import (

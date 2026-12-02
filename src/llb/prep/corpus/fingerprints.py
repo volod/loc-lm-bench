@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, TypedDict
 
 from llb.prep.corpus.governance_fields import FINGERPRINTED_GOVERNANCE_FIELDS
-from llb.prep.corpus.sidecars import REFERENCE_SIDECAR_SUFFIX
+from book_ocr.contracts.projection import REFERENCE_SIDECAR_SUFFIX
 from llb.prep.pdf.model import PDF_CITATION_SUFFIX
 
 CORPUS_MANIFEST = "corpus_manifest.json"

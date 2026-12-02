@@ -16,46 +16,22 @@ PDFs, and `external_provenance.json` -- the operator-supplied sidecar an externa
 authors, which this project reads for its data-classification declaration and never writes.
 
 The models live under `src/llb/core/contracts/data_prep/` (`corpus.py`, `goldset.py`,
-`ontology.py`, `external_draft.py`, `conflicts.py`, `linkage.py`, `review.py`, `book.py`,
-`book_blocks.py`, `book_preprocess.py`, `book_classes.py`, `book_resolve.py`, `book_review.py`,
-`book_references.py`); the
-declarations and their migrations live under `src/llb/artifacts/data_prep/` (`families.py`,
-`migrations.py`, `book.py`).
+`ontology.py`, `external_draft.py`, `conflicts.py`, `linkage.py`, `review.py`); the declarations
+and their migrations live under `src/llb/artifacts/data_prep/` (`families.py`, `migrations.py`).
 
-## Scanned-book run families
+## Scanned-book records
 
-A `book-ocr` run writes fifteen registered families, all new with
-[scanned book recovery](../book-recovery.md) and so each at `1.0.0` with no legacy read form:
-`llb.book-ocr-block-ledger` (`pages/<pNNNN>/blocks.json`, one page's blocks, raw readings, and
-uncertainty spans; see [block ledger](../book-recovery/block-ledger.md)),
-`llb.book-ocr-page-classes` (`pages/<pNNNN>/classes.json`, the classes a page matches and the
-signals that placed it; see [page classes](../book-recovery/tool-selection.md#page-classes)),
-`llb.book-ocr-page-signals` (`pages/<pNNNN>/signals.json`, the measured signal vector; see
-[page signals and variants](../book-recovery/page-preprocessing.md)),
-`llb.book-ocr-pilot-selection` (`pilot/selection.json`, the seeded pilot drawn from those
-classes),
-`llb.book-ocr-variant-manifest` (`pages/<pNNNN>/variants/manifest.json`, which corrections were
-kept and the point map of each geometric one),
-`llb.book-ocr-run-config` (`config.json`, which a resume reads instead of the command line),
-`llb.book-ocr-stage-record` (`pages/<pNNNN>/<stage>/stage.json`, the outcome and cache key of one
-stage on one page), `llb.book-ocr-page-manifest` (`metadata/page_manifest.json`, the per-page,
-per-stage ledger), `llb.book-ocr-resolved-page` (`pages/<pNNNN>/resolved.json`, the text both
-renderings read), `llb.book-ocr-correction-overlay` (`pages/<pNNNN>/overlay.json`, applied and
-orphaned edits), `llb.book-ocr-model-corrections` (`pages/<pNNNN>/corrections.json`, when a
-correction stage wrote it), `llb.book-ocr-reviewer-decisions` (`review/decisions.json`,
-outside the stage cache), `llb.book-ocr-review-queue` (`review/queue.json`, the workbench ledger of
-uncertain spans), `llb.book-ocr-quality-manifest` (`metadata/quality_manifest.json`, the same
-spans grouped by page, plus that page's coverage), and `llb.book-ocr-document-structure`
-(`metadata/document_structure.json`, the printed pages, the hierarchy, and the numbering
-inventory; see [structure](../book-recovery/structure-and-rendering.md)). The rule for the queue is
-[uncertainty and review](../book-recovery/uncertainty-and-review.md). The block model
-lives in `src/llb/core/contracts/data_prep/book_blocks.py`; the class and pilot models live in
-`book_classes.py`; the signal and variant models live in `book_preprocess.py`; the resolution
-models live in `book_resolve.py`; the queue and the manifest live in `book_review.py`; the
-structure model lives in `book_structure.py`; the other three live in `book.py`.
-Declarations are in `src/llb/artifacts/data_prep/book.py`. The run's processing report and the
-JSON-lines log stay
-unregistered, like every human or diagnostic report here.
+A recovery run's own records -- the run configuration, stage records, page manifest, block ledgers,
+resolution, review queue, structure, and the rest -- are the
+[book-ocr](https://github.com/volod/book-ocr) library's contracts, registered and exported as JSON
+Schemas there ([record
+contracts](https://github.com/volod/book-ocr/blob/main/docs/impl/current/book-recovery/library-interface.md#record-contracts));
+nothing in this project reads them. What this project does read from a projected book is registered
+here: the page-citation sidecar is the PDF lane's `llb.pdf-citations` record, and
+`llb.book-references` -- the printed citations, index lines, and hierarchy place of one projected
+document -- is registered from the library's own model
+(`book_ocr.contracts.references.BookReferences`), because ingest copies the sidecar and a corpus
+bundle carries it as a member.
 
 ## Reading what this project already wrote
 

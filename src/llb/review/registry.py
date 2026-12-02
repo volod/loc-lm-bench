@@ -6,7 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from llb.artifacts.gates import refuse_unreadable_review
-from llb.core.contracts.data_prep.book_review import QUEUE_SCHEMA_ID
+from book_ocr.contracts.review import QUEUE_SCHEMA_ID
 from llb.review.adapters import (
     BookQueueAdapter,
     ConflictResolutionAdapter,

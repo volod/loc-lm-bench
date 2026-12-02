@@ -1,27 +1,19 @@
 """Unresolved recovery markers inside a projected book document.
 
-The book projection writes an uncertainty marker as a machine token, not as
-prose. A gold span that overlaps one is not evidence: those characters were
-never adopted from the scan.
+The book-ocr projection writes an uncertainty marker as a machine token, not as prose; the token
+format is the library's (`book_ocr.contracts.markers`). Which reasons refuse a gold span is this
+project's policy: a span over an unresolved, empty, omitted, or failed region is not evidence,
+because those characters were never adopted from the scan.
 """
 
 import json
-import re
 from pathlib import Path
+
+from book_ocr.contracts.markers import MARKER
 
 from llb.prep.pdf.model import PDF_CITATION_SUFFIX
 
 REFUSED_MARKER_REASONS = frozenset({"unresolved", "empty", "omission", "page-failed"})
-
-MARKER = re.compile(
-    r"\{\{llb-marker:(unresolved|empty|low-confidence|orphaned|omission|page-failed|blank)"
-    r":([^:}]+):(\d+)-(\d+)\}\}"
-)
-
-
-def marker_token(reason: str, block_id: str, start: int, end: int) -> str:
-    """One machine marker. The offsets are into the block's primary reading."""
-    return f"{{{{llb-marker:{reason}:{block_id}:{start}-{end}}}}}"
 
 
 def marker_overlap(text: str, start: int, end: int) -> str | None:

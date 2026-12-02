@@ -21,7 +21,7 @@ from typing import Any
 
 from llb.core.contracts.data_prep.corpus import CorpusItemRecord, CorpusManifest
 from llb.prep.pdf.ingest import ingest_pdf_corpus
-from llb.prep.corpus.sidecars import REFERENCE_SIDECAR_SUFFIX
+from book_ocr.contracts.projection import REFERENCE_SIDECAR_SUFFIX
 from llb.prep.pdf.model import PDF_CITATION_SUFFIX, PdfTextExtractor
 from llb.prep.pdf.render import default_markdown_out_dir
 from llb.prep.corpus.governance import (
