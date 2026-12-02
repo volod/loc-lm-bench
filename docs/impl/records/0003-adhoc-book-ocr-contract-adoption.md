@@ -88,18 +88,21 @@ CPython 3.13.18).
   toolchain findings, artifact contracts current with external validation passing, and 5,000
   tests passed with 4 skipped. `make lint-md` passed.
 
+## Release-candidate pin
+
+On 2026-12-02 the owner tagged book-ocr `v1.0.0rc1` (`4bd2b00`). This project now pins that tag
+as its uv git source (`make lock` moved only `book-ocr`, from `a1678be` to `4bd2b00`), and
+`make lock-book-ocr` re-resolves the named tag. `tests/llb/rag/book_fixture.py` now plants its
+projection with the library's public `write_projected_document(source=..., source_sha256=...)`,
+so no import reaches past the library interface. At the tag, the book seam suite and `make ci`
+passed, and the six-page target-scan check repeated through the mount with the same results as
+at `main`, plus a knowledge package written through `llb book-ocr package`
+([library dependency](../current/book-recovery/library-dependency.md)). book-ocr's
+`book-contract-namespace` and `stage-2-implementation-audit` closed on this evidence.
+
 ## Handoff
 
-These follow-ups belong to the owner of this project, and none is a plan task here:
-
-- Merge this branch.
-- When book-ocr tags its release candidate, replace the bare git source in `pyproject.toml`
-  with that tag, run `make lock`, and move `tests/llb/rag/book_fixture.py` onto
-  `write_projected_document(source=..., source_sha256=...)`.
-- The engine environments installed before the rename were reinstalled by the owner on
-  2026-12-02 with `make book-survey-install`: all nine now carry `book-ocr-freeze.txt`, and the
-  library reads page-dewarp 0.3.4 and PaddleOCR 3.7.0 instead of `installed`. The six
-  `llb-freeze.txt` files left beside them are no longer read and can be deleted.
-
-book-ocr's `book-contract-namespace` and `stage-2-implementation-audit` stay open until that pin.
-Plan counts: 62 tasks before and after; no capability or registry row changed.
+The owner merges this branch. Engine environments were reinstalled under the rename the same
+day. The next re-pin is book-ocr's final `1.0.0`; a re-pin whose results differ from the
+candidate's reopens the library's consumer task. Plan counts: 62 tasks before and after; no
+capability or registry row changed in this project.
