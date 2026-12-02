@@ -1020,8 +1020,8 @@ wheels = [
 
 [[package]]
 name = "book-ocr"
-version = "0.1.0"
-source = { git = "https://github.com/volod/book-ocr#a1678be13fede481f59d0db7e25a44550415ccd1" }
+version = "1.0.0rc1"
+source = { git = "https://github.com/volod/book-ocr?tag=v1.0.0rc1#4bd2b00ae6e0424a99cb464fb596c5a2a8cad900" }
 dependencies = [
     { name = "httpx" },
     { name = "numpy" },
@@ -6186,7 +6186,7 @@ requires-dist = [
     { name = "accelerate", marker = "extra == 'finetune'", specifier = ">=0.33" },
     { name = "anyio", marker = "extra == 'mcp'", specifier = ">=4.0" },
     { name = "bitsandbytes", marker = "extra == 'finetune'", specifier = ">=0.46.1" },
-    { name = "book-ocr", git = "https://github.com/volod/book-ocr" },
+    { name = "book-ocr", git = "https://github.com/volod/book-ocr?tag=v1.0.0rc1" },
     { name = "chromadb", marker = "extra == 'rag-chroma'", specifier = "==1.5.9" },
     { name = "complexipy", marker = "extra == 'dev'", specifier = "==6.0.0" },
     { name = "crewai", marker = "extra == 'crewai'", specifier = ">=1.15,<2" },

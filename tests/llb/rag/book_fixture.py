@@ -7,8 +7,7 @@ from pathlib import Path
 import fitz
 import numpy as np
 from book_ocr.contracts.markers import marker_token
-from book_ocr.project.spans import Fragment, assemble
-from book_ocr.project.write import ProjectedDocument, write_document
+from book_ocr.testing.projected import PageFragment, write_projected_document
 
 from llb.goldset.schema import GoldItem, SourceSpan, dump_goldset
 
@@ -61,22 +60,17 @@ def write_inputs(root: Path) -> tuple[Path, Path, Path, Path]:
         _fragment(DECOY_PAGE, " ".join(query(page) for page in range(N_MISSING + 1, DECOY_PAGE)))
     )
     fragments.append(_fragment(DECOY_PAGE, MARKER))
-    rendered = assemble(fragments)
-    projected = ProjectedDocument("planted", rendered.text, rendered.pages, "fixture", "root")
     projection.mkdir(parents=True)
-    write_document(
+    # The projection names its source by another path: the pairing goes by the PDF's digest.
+    text = write_projected_document(
         projection,
-        projected,
+        fragments,
         doc_id=doc_id,
-        revision=None,
         licence="redistributable",
         language="en",
         source="another-path/planted.pdf",
-        digest=hashlib.sha256(pdf.read_bytes()).hexdigest(),
-        run_id="planted",
-        captured="2000-01-01T00:00:00Z",
-        references="{}",
-    )
+        source_sha256=hashlib.sha256(pdf.read_bytes()).hexdigest(),
+    ).read_text(encoding="utf-8")
     gold = root / "goldset.jsonl"
     dump_goldset(
         [
@@ -85,7 +79,7 @@ def write_inputs(root: Path) -> tuple[Path, Path, Path, Path]:
                 question=query(page),
                 reference_answer="42",
                 source_doc_id=doc_id,
-                source_spans=[source_span(rendered.text, doc_id, evidence(page))],
+                source_spans=[source_span(text, doc_id, evidence(page))],
                 provenance="sample-generated",
                 verified=True,
                 split="final",
@@ -109,8 +103,8 @@ def source_span(text: str, doc_id: str, label: str) -> SourceSpan:
     return SourceSpan(doc_id=doc_id, char_start=start, char_end=start + len(label), text=label)
 
 
-def _fragment(page: int, text: str) -> Fragment:
-    return Fragment(page, text, f"p{page:04}-b0000", None, "anchor", "fixture.md", "\n\n")
+def _fragment(page: int, text: str) -> PageFragment:
+    return PageFragment(page, f"p{page:04}-b0000", text, "\n\n")
 
 
 def _write_pdf(path: Path) -> Path:

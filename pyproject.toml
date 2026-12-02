@@ -25,9 +25,8 @@ dependencies = [
   # CUDA host. Bump in lockstep with `_REQUIRED_TEXT_SPLITTERS` in llb/rag/chunking.py.
   "langchain-text-splitters==1.1.2",
   "numpy>=2.0",
-  # Scanned-book recovery (`llb book-ocr`) is the separately released book-ocr library. Until its
-  # first tagged release it tracks the default branch; `[tool.uv.sources]` names the repository
-  # and uv.lock pins the resolved commit.
+  # Scanned-book recovery (`llb book-ocr`) is the separately released book-ocr library, pinned to a
+  # release tag in `[tool.uv.sources]`; uv.lock records the tag's commit.
   "book-ocr",
 ]
 
@@ -149,9 +148,9 @@ dev = [
 ]
 
 [tool.uv.sources]
-# No tag or rev yet: `make lock` resolves the latest default-branch commit. Pin a release tag here
-# once book-ocr publishes one.
-book-ocr = { git = "https://github.com/volod/book-ocr" }
+# The release candidate the Stage 2 checks verify against. Move to a new release by changing the tag
+# and running `make lock`.
+book-ocr = { git = "https://github.com/volod/book-ocr", tag = "v1.0.0rc1" }
 
 [tool.uv]
 conflicts = [

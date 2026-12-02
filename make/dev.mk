@@ -71,14 +71,13 @@ acceptance-gate-audit: ## Classify experiment counts and write $DATA_DIR/accepta
 	@test -x "$(PY)" || { echo "ERROR: .venv missing -- run 'make venv' first"; exit 1; }
 	$(PY) -m llb.quality.acceptance_gates
 
-# uv.lock is the one source of installed versions; refresh it here, never by hand. A plain lock keeps
-# every existing pin, including the book-ocr git source's commit, so adopting newer library work on
-# its default branch is the separate, deliberate lock-book-ocr.
+# uv.lock is the one source of installed versions; refresh it here, never by hand. book-ocr is pinned
+# to a release tag in pyproject.toml: moving to another release is a change to that tag, then a lock.
 lock: ## Refresh uv.lock after a pyproject.toml dependency change (keeps existing pins)
 	@command -v uv >/dev/null 2>&1 || { echo "ERROR: uv not found -- install from https://docs.astral.sh/uv/"; exit 1; }
 	@bash -c 'source "$(PROJECT_ROOT)/scripts/shared/common.sh"; llb_load_env; uv lock'
 
-lock-book-ocr: ## Move uv.lock's book-ocr pin to the library's latest default-branch commit
+lock-book-ocr: ## Re-resolve uv.lock's book-ocr pin from the release tag named in pyproject.toml
 	@command -v uv >/dev/null 2>&1 || { echo "ERROR: uv not found -- install from https://docs.astral.sh/uv/"; exit 1; }
 	@bash -c 'source "$(PROJECT_ROOT)/scripts/shared/common.sh"; llb_load_env; uv lock --upgrade-package book-ocr'
 
