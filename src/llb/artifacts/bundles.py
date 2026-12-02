@@ -36,6 +36,7 @@ from llb.core.contracts.artifacts import (
 )
 
 from book_ocr.contracts.projection import REFERENCE_SIDECAR_SUFFIX
+from book_ocr.contracts.references import REFERENCES_SCHEMA_ID
 
 CORPUS_DATASET_ID = "llb-staged-corpus"
 DRAFT_DATASET_ID = "llb-draft-bundle"
@@ -94,7 +95,7 @@ def corpus_bundle_manifest(
         for path in sorted(root.glob(f"*{PDF_CITATION_SUFFIX}"))
     )
     references = tuple(
-        MemberSpec(f"references-{path.name}", path.name, "llb.book-references")
+        MemberSpec(f"references-{path.name}", path.name, REFERENCES_SCHEMA_ID)
         for path in sorted(root.glob(f"*{REFERENCE_SIDECAR_SUFFIX}"))
     )
     return _manifest(

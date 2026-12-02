@@ -266,7 +266,7 @@
       "type": "object"
     }
   },
-  "$id": "urn:llb:artifact-contract:llb.book-references:1.0.0",
+  "$id": "urn:book-ocr:artifact-contract:book-ocr.references:1.0.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "`<document>.md.references.json`: the printed references of one projected document.",
@@ -309,8 +309,8 @@
       "type": "string"
     },
     "schema_id": {
-      "const": "llb.book-references",
-      "default": "llb.book-references",
+      "const": "book-ocr.references",
+      "default": "book-ocr.references",
       "title": "Schema Id",
       "type": "string"
     },

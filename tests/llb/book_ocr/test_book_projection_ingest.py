@@ -10,6 +10,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from book_ocr.contracts.markers import MARKER_PREFIX
 from book_ocr.project.build import project_corpus
 from book_ocr.testing.project_sample import admit_page_two, sample_run
 
@@ -22,7 +23,7 @@ from llb.prep.corpus.redistribution import RedistributionRefused
 from llb.rag.chunking.corpus import chunk_corpus
 from llb.rag.page_metadata import annotate_page_metadata
 
-_UNRESOLVED = "{{llb-marker:unresolved:"
+_UNRESOLVED = f"{MARKER_PREFIX}unresolved:"
 
 
 def _docs(root: Path) -> list[Path]:

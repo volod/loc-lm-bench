@@ -1185,9 +1185,10 @@ pull the scan out and recover it by hand.
 - Agent status: CLEAR -- fixtures with the library's planted engines; no GPU run.
 - Dependencies: the PDF lane's `auto` selection, quality score, and manifest
   ([ingestion](current/data-prep/ingestion-import.md)); the library's public API and fixtures
-  ([library dependency](current/book-recovery/library-dependency.md)). Injecting planted engines
-  under the fallback uses the same `runner.default_registry` patch the parity test does until
-  book-ocr exports a supported injection point (its `book-ocr-library-extraction-audit`).
+  ([library dependency](current/book-recovery/library-dependency.md)). Planted engines reach the
+  fallback through the library's supported injection: the `registry` argument of
+  `runner.start_run` and `resume_run`, as the mounted parity test passes it with
+  `cli.context.set_stage_registry`.
 - User-visible outcome: `make ingest-corpus CORPUS_ROOT=<mixed-dir> CORPUS_OCR_FALLBACK=<profile>`
   ingests every born-digital PDF exactly as before and every qualifying scan as its recovered
   projection, with the reason recorded per PDF; a dry run lists the PDFs and pages it would recover.

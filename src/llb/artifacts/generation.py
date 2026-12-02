@@ -30,6 +30,17 @@ def schema_relative_path(schema_id: str, version: str) -> str:
     return f"{schema_id}/{version}.schema.json"
 
 
+def contract_urn(schema_id: str, version: str) -> str:
+    """The schema's stable id, in the namespace of the project that owns the family.
+
+    The namespace is the id's first dotted segment: `llb` for this project's families, and the
+    owning library's for a family registered here only because this project reads its files
+    (`book-ocr.references`), so the export matches the schema that library publishes.
+    """
+    namespace = schema_id.split(".", 1)[0]
+    return f"urn:{namespace}:artifact-contract:{schema_id}:{version}"
+
+
 def generated_exports(registry: ContractRegistry = DEFAULT_REGISTRY) -> dict[str, bytes]:
     validate_registry(registry)
     exports: dict[str, bytes] = {}
@@ -38,7 +49,7 @@ def generated_exports(registry: ContractRegistry = DEFAULT_REGISTRY) -> dict[str
             relative = schema_relative_path(definition.schema_id, version)
             schema = model.model_json_schema(mode="validation")
             schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
-            schema["$id"] = f"urn:llb:artifact-contract:{definition.schema_id}:{version}"
+            schema["$id"] = contract_urn(definition.schema_id, version)
             exports[relative] = _json_bytes(schema)
     catalog = _build_catalog(registry)
     exports[CATALOG_FILE_NAME] = _json_bytes(catalog.model_dump(mode="json"))

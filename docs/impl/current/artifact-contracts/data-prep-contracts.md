@@ -28,10 +28,12 @@ Schemas there ([record
 contracts](https://github.com/volod/book-ocr/blob/main/docs/impl/current/book-recovery/library-interface.md#record-contracts));
 nothing in this project reads them. What this project does read from a projected book is registered
 here: the page-citation sidecar is the PDF lane's `llb.pdf-citations` record, and
-`llb.book-references` -- the printed citations, index lines, and hierarchy place of one projected
-document -- is registered from the library's own model
+`book-ocr.references` -- the printed citations, index lines, and hierarchy place of one projected
+document -- is registered under the library's own id from the library's own model
 (`book_ocr.contracts.references.BookReferences`), because ingest copies the sidecar and a corpus
-bundle carries it as a member.
+bundle carries it as a member. A family's schema URN takes the namespace of its id's first
+segment (`llb.artifacts.generation.contract_urn`), so this export is byte-identical to the schema
+the library publishes, and `tests/llb/book_ocr/test_book_ocr_contracts.py` holds the two equal.
 
 ## Reading what this project already wrote
 

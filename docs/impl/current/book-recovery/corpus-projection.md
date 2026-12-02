@@ -23,13 +23,15 @@ document, and removes both when the document goes stale. The document fingerprin
 reference sidecar in, and a corpus bundle lists it as a member. Chunk page metadata comes from the
 citation sidecar, so every chunk of a recovered book names its PDF pages.
 
-The library writes an unresolved span as a `{{llb-marker:<reason>:<block>:<start>-<end>}}`
+The library writes an unresolved span as a `{{book-ocr-marker:<reason>:<block>:<start>-<end>}}`
 token whose format is `book_ocr.contracts.markers`. Which reasons refuse a gold span is this
 project's policy (`src/llb/goldset/markers.py`): `unresolved`, `empty`, `omission`, and
-`page-failed` refuse; `low-confidence`, `orphaned`, and `blank` do not. The redistribution class
-the operator declared at projection is the document's `licence`, and the
-[egress boundary](../../../design/spec.md#data-egress-boundary) refuses a `local-only` document
-on every export path.
+`page-failed` refuse; `low-confidence` and `orphaned` (which prefix text the library kept) and
+`blank` do not. The policy fails closed: a reason the library adds before this project decides
+about it refuses the span, and the contract test fails until the reason is placed in one set.
+The redistribution class the operator declared at projection is the document's `licence`, and
+the [egress boundary](../../../design/spec.md#data-egress-boundary) refuses a `local-only`
+document on every export path.
 
 | Module | Role |
 | --- | --- |
