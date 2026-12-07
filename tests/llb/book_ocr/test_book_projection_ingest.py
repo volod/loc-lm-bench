@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 from book_ocr.contracts.markers import MARKER_PREFIX
-from book_ocr.project.build import project_corpus
+from book_ocr.recovery.publication.projection.build import project_corpus
 from book_ocr.testing.project_sample import admit_page_two, sample_run
 
 from llb.finetune.dataset import export_finetune_set

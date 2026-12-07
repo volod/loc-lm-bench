@@ -62,7 +62,7 @@ def _publish(command: tuple[str, ...], scan: Path, root: Path) -> Path:
     config.write_text(json.dumps({"stages": [spec.model_dump() for spec in stage_specs()]}))
     invoke("run", scan, "--out-dir", root / "runs", "--config", config)
     (run,) = (root / "runs").iterdir()
-    invoke("review-queue", run)
+    invoke("review-queue", "build", run)
     invoke("structure", run)
     invoke("render", run, "--output", root / "vault", "--slug", "scan")
     invoke("validate", root / "vault", "--run", run)

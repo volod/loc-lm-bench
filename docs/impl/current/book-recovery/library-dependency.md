@@ -8,14 +8,16 @@ page.
 
 ## Install and pin
 
-`book-ocr` is a base dependency in `pyproject.toml`, resolved from the uv git source
-`https://github.com/volod/book-ocr` at the release tag `v1.0.0rc1` (the library's release
-candidate, [its release notes](https://github.com/volod/book-ocr/blob/v1.0.0rc1/docs/releases/1.0.0rc1.md)),
-and `uv.lock` records the tag's commit, `4bd2b00`. Moving to another release is a change to the
-tag in `[tool.uv.sources]` followed by `make lock`; `make lock-book-ocr` re-resolves the pin from
-the named tag, so a newer library never arrives as a side effect.
-The library brings OpenCV (pinned `opencv-python-headless==5.1.0.95`) and PyMuPDF `<2`; neither
-is declared here any more.
+`book-ocr` is a base dependency. `pyproject.toml` names `v1.0.0` and `uv.lock` resolves
+it to `a245dc9`. The library brings OpenCV, PyMuPDF, and kn-ontology. The ontology library
+is resolved transitively at its own `v1.0.0` tag (`c14010b`).
+[Release notes](https://github.com/volod/book-ocr/blob/v1.0.0/docs/releases/1.0.0.md)
+
+Change the tag in `[tool.uv.sources]` and run `make lock-book-ocr` to update the pin.
+For `1.0.0`, rebuild the review queue with `llb book-ocr review-queue build <run-dir>`
+or `make book-ocr-review-queue`. The artifact registry reads `book-ocr.references` at
+`1.1.0`, including the `fitted` flag on printed-page locators. Re-project candidate corpora
+from their recovery runs before bundling their sidecars.
 
 On 2026-12-02 the pin moved from the extraction commit `4c6b1bb` to book-ocr's `main` at
 `a1678be`, and then to the tag `v1.0.0rc1` (`4bd2b00`), moving no other package. The library's
@@ -41,8 +43,8 @@ Every `book_ocr` import, against the library's
 | `contracts.projection` (`BOOK_OCR_PARSER`, sidecar suffixes), `contracts.references` (`BookReferences`, `REFERENCES_SCHEMA_ID`), `contracts.markers`, `contracts.structure.ITEM_KINDS` | ingest, fingerprints, bundles, the cited-corpus reader, the graph, the marker policy, the artifact registry | yes, the export contracts |
 | `contracts.catalog` (`read_current`, `schema_exports`) | tests: the status JSON as a current record; the registered references schema against the library's | yes |
 | `contracts.review.QUEUE_SCHEMA_ID`, `contracts.review.ReviewQueueEntry` | review registry and workbench adapter | yes, a registered record family |
-| `review.constants` (decision verbs), `review.io.read_queue`, `review.io.queue_path` | the workbench adapter and tests | yes, the Python API |
-| `review.decide.apply_review_decision`, `project.build.project_corpus`, `structure.build.build_structure`, `review.build.build_review_queue`, `runner.resume_run` | the workbench adapter and tests | yes, the Python API |
+| `recovery.review.constants` (decision verbs), `recovery.review.io` (read and locate queue) | the workbench adapter and tests | yes, the Python API |
+| `recovery.review.{build,decide}`, `recovery.publication.projection.build`, `recovery.document.structure.build`, `recovery.pipeline.runner` | the workbench adapter and tests | yes, the Python API |
 | `testing.*` (`synthetic_book`, `synthetic_pages`, `review_run`, `project_sample`, `projected`, `scan`) | tests; `projected.write_projected_document(source=..., source_sha256=...)` plants the comparison's projection bound to a generated PDF's digest | yes, the consumer fixtures |
 
 Every import is on the library's interface, so a library release that keeps its interface keeps
@@ -67,7 +69,7 @@ version as `installed`, so reinstall it once with `make book-survey-install`.
 | Module | Role |
 | --- | --- |
 | `src/llb/cli/book_ocr.py` | The `llb book-ocr` mount |
-| `src/llb/review/adapters/book_queue.py` | The review workbench adapter: shows a queue entry and writes the decision through `book_ocr.review.decide.apply_review_decision` |
+| `src/llb/review/adapters/book_queue.py` | The review workbench adapter: shows a queue entry and writes the decision through `book_ocr.recovery.review.decide.apply_review_decision` |
 | `src/llb/graph/book_inputs.py`, `book_references.py`, `book_store.py` | The printed-reference graph over a projection |
 | `src/llb/rag/cited_corpus.py`, `src/llb/rag/book_comparison/` | The paired retrieval and graph readings |
 | `src/llb/artifacts/data_prep/families.py` | Registers the library's `book-ocr.references` family under its own id and model, because ingest and corpus bundles carry the sidecar; its schema export is byte-identical to the library's |
@@ -112,3 +114,19 @@ standalone `book-ocr package` wrote 33-member knowledge packages whose members a
 byte except the metadata sidecars, which name the run. The real run planted no unresolved marker
 (MinerU reports no confidence), so the marker refusal rests on the synthetic tests. A stage the
 standalone run had to recompute would overturn the key parity.
+
+## Final release verification
+
+On 2026-12-07 the GeForce RTX 5050 Laptop host ran `make book-ocr` with book-ocr `v1.0.0`
+on the same six frozen-pilot PDF pages. MinerU Standard 4.2.3 ran the layout stage with ONNX
+on WebGPU over Vulkan and the llama.cpp GPU policy. The mount completed all 36 stages in
+86.36 s wall. Standalone `book-ocr run --reuse-from` reused all 36 stages in 1.38 s.
+
+Both vaults validated without findings or warnings. Both projections produced seven documents.
+Of 29 corpus files, 22 were byte-identical between the independent runs. The seven governance
+sidecars differed only in `acquisition_run_id` and `capture_time`. Projecting the same mounted
+run through standalone `book-ocr` gave byte-identical bytes for all 29 files. Each validated
+package had 34 members, 27 byte-identical and seven with the same two metadata differences.
+The extra member since the candidate is the scan-condition record. A cache miss, a GPU fallback,
+or a difference outside those fields would fail parity.
+[Final release record](../../records/0004-adhoc-book-ocr-final-release.md)

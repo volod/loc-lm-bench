@@ -9,17 +9,17 @@
         }
       ],
       "compatibility": [],
-      "current_version": "1.0.0",
-      "deprecation_policy": "Sidecar version 1 remains readable for this release line.",
+      "current_version": "1.1.0",
+      "deprecation_policy": "Regenerate the projection when its references schema changes.",
       "description": "Printed citations, index lines, and hierarchy place of one projected document.",
       "extension_point": null,
-      "legacy_read_version": "1.0.0",
+      "legacy_read_version": "1.1.0",
       "schema_id": "book-ocr.references",
       "schema_paths": {
-        "1.0.0": "book-ocr.references/1.0.0.schema.json"
+        "1.1.0": "book-ocr.references/1.1.0.schema.json"
       },
       "supported_read_versions": [
-        "1.0.0"
+        "1.1.0"
       ]
     },
     {

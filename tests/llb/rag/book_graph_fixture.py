@@ -1,12 +1,13 @@
 """Planted questions over the recovered synthetic book, with a CPU-only embedder."""
 
+import re
 from pathlib import Path
 
 import numpy as np
 
 from llb.goldset.schema import GoldItem, dump_goldset
-from book_ocr.project.build import project_corpus
-from book_ocr.structure.build import build_structure
+from book_ocr.recovery.publication.projection.build import project_corpus
+from book_ocr.recovery.document.structure.build import build_structure
 from book_ocr.testing.synthetic_book import begin, make_registry, write_scan
 from tests.llb.rag.book_fixture import source_span
 
@@ -17,6 +18,7 @@ MDE = 0.25
 CUTOFF = 8
 RESAMPLES = 256
 N_PER_SLICE = 6
+_SECTION_HEADING = re.compile(rf"^#{{1,6}} {re.escape(HEADING)}$", re.MULTILINE)
 
 
 class BookGraphEmbedder:
@@ -52,11 +54,14 @@ def write_graph_inputs(root: Path) -> tuple[Path, Path, Path]:
     project_corpus(run, projection, "redistributable", language="en", slug="scan")
 
     source = {}
-    for path in projection.glob("*.md"):
+    for path in sorted(projection.glob("*.md")):
         text = path.read_text(encoding="utf-8")
-        for phrase in (CITING, GRID, HEADING):
+        for phrase in (CITING, GRID):
             if phrase in text:
                 source[phrase] = source_span(text, path.name, phrase)
+        if _SECTION_HEADING.search(text):
+            assert HEADING not in source, "the synthetic section heading must be unique"
+            source[HEADING] = source_span(text, path.name, HEADING)
     goldset = root / "goldset.jsonl"
     dump_goldset(
         [

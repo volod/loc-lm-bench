@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from book_ocr.review.build import build_review_queue
-from book_ocr.review.decide import apply_review_decision
-from book_ocr.review.io import queue_path, read_queue
+from book_ocr.recovery.review.build import build_review_queue
+from book_ocr.recovery.review.decide import apply_review_decision
+from book_ocr.recovery.review.io import queue_path, read_queue
 from book_ocr.testing.review_run import body, write_orphaned_queue, write_run
 
 from llb.review.adapters.book_queue import BookQueueAdapter

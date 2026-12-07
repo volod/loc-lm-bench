@@ -74,7 +74,7 @@ book-ocr-pilot-select: ## Select a seeded pilot from BOOK_RUN (BOOK_PILOT_SIZE=2
 book-ocr-review-queue: ## Write uncertainty markers, crops, the quality manifest, and the review queue for BOOK_RUN
 	@test -x "$(PY)" || { echo "ERROR: .venv missing -- run 'make venv' first"; exit 1; }
 	@test -n "$(BOOK_RUN)" || { echo "ERROR: set BOOK_RUN=<run-dir>"; exit 2; }
-	@$(PY) -m llb.main book-ocr review-queue "$(BOOK_RUN)"
+	@$(PY) -m llb.main book-ocr review-queue build "$(BOOK_RUN)"
 
 book-ocr-structure: ## Infer printed pages, hierarchy, and numbering inventory for BOOK_RUN
 	@test -x "$(PY)" || { echo "ERROR: .venv missing -- run 'make venv' first"; exit 1; }

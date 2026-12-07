@@ -106,7 +106,7 @@
     },
     "IndexPage": {
       "additionalProperties": false,
-      "description": "One printed page an index line names, and the PDF page it maps to.",
+      "description": "One printed page an index line names, the PDF page it maps to, and whether that page's\nfolio was fitted rather than read.",
       "properties": {
         "char_end": {
           "minimum": 0,
@@ -117,6 +117,11 @@
           "minimum": 0,
           "title": "Char Start",
           "type": "integer"
+        },
+        "fitted": {
+          "default": false,
+          "title": "Fitted",
+          "type": "boolean"
         },
         "pdf_page": {
           "minimum": 1,
@@ -140,7 +145,7 @@
     },
     "PrintedCitation": {
       "additionalProperties": false,
-      "description": "One number the grammar found. Unresolved citations have no target.",
+      "description": "One number the grammar found. Unresolved citations have no target.\n\n`fitted` is true for a resolved page citation whose printed page has a fitted folio.",
       "properties": {
         "cue_end": {
           "minimum": 0,
@@ -151,6 +156,11 @@
           "minimum": 0,
           "title": "Cue Start",
           "type": "integer"
+        },
+        "fitted": {
+          "default": false,
+          "title": "Fitted",
+          "type": "boolean"
         },
         "key": {
           "minLength": 1,
@@ -266,7 +276,7 @@
       "type": "object"
     }
   },
-  "$id": "urn:book-ocr:artifact-contract:book-ocr.references:1.0.0",
+  "$id": "urn:book-ocr:artifact-contract:book-ocr.references:1.1.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "`<document>.md.references.json`: the printed references of one projected document.",
@@ -315,8 +325,8 @@
       "type": "string"
     },
     "schema_version": {
-      "const": "1.0.0",
-      "default": "1.0.0",
+      "const": "1.1.0",
+      "default": "1.1.0",
       "title": "Schema Version",
       "type": "string"
     },

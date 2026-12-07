@@ -150,7 +150,7 @@ dev = [
 [tool.uv.sources]
 # The release candidate the Stage 2 checks verify against. Move to a new release by changing the tag
 # and running `make lock`.
-book-ocr = { git = "https://github.com/volod/book-ocr", tag = "v1.0.0rc1" }
+book-ocr = { git = "https://github.com/volod/book-ocr", tag = "v1.0.0" }
 
 [tool.uv]
 conflicts = [
