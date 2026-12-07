@@ -19,12 +19,12 @@ schema:
   name: book-ocr.references
   logicalType: object
   physicalType: file
-  physicalName: book-ocr.references/1.0.0.schema.json
+  physicalName: book-ocr.references/1.1.0.schema.json
   description: Printed citations, index lines, and hierarchy place of one projected
     document.
   customProperties:
   - property: schemaVersion
-    value: 1.0.0
+    value: 1.1.0
   - property: physicalFormats
     value:
     - json

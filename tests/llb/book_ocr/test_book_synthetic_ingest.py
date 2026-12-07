@@ -9,13 +9,13 @@ that ingests beside the document it revises.
 import json
 from pathlib import Path
 
-from book_ocr.project.build import project_corpus
-from book_ocr.review.build import build_review_queue
-from book_ocr.review.constants import ENTER_TEXT
-from book_ocr.review.decide import apply_review_decision
-from book_ocr.review.io import queue_path
-from book_ocr.runner import resume_run
-from book_ocr.structure.build import build_structure
+from book_ocr.recovery.publication.projection.build import project_corpus
+from book_ocr.recovery.review.build import build_review_queue
+from book_ocr.recovery.review.constants import ENTER_TEXT
+from book_ocr.recovery.review.decide import apply_review_decision
+from book_ocr.recovery.review.io import queue_path
+from book_ocr.recovery.pipeline.runner import resume_run
+from book_ocr.recovery.document.structure.build import build_structure
 from book_ocr.contracts.markers import MARKER_PREFIX
 from book_ocr.testing.synthetic_book import begin, make_registry, write_scan
 from book_ocr.testing.synthetic_pages import COLUMNS, DISPUTE, DISPUTE_TEXT, LEFT_COLUMN

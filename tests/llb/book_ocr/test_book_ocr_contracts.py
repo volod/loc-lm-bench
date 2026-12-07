@@ -12,8 +12,12 @@ import pytest
 from book_ocr.contracts import projection
 from book_ocr.contracts.catalog import schema_exports
 from book_ocr.contracts.markers import MARKER, MARKER_REASONS, marker_token
-from book_ocr.contracts.references import REFERENCES_SCHEMA_ID, BookReferences
-from book_ocr.project.build import project_corpus
+from book_ocr.contracts.references import (
+    REFERENCES_SCHEMA_ID,
+    REFERENCES_SCHEMA_VERSION,
+    BookReferences,
+)
+from book_ocr.recovery.publication.projection.build import project_corpus
 from book_ocr.testing.project_sample import sample_run
 
 from llb.artifacts.bundles import corpus_bundle_manifest, read_bundle
@@ -72,7 +76,7 @@ def test_refused_reasons_refuse_and_a_blank_page_does_not() -> None:
 def test_the_registered_references_family_is_the_librarys_published_schema() -> None:
     # The registry holds the library's family under the library's id; its export must be the
     # schema the library publishes, byte for byte, or one of the two readers has drifted.
-    relative = schema_relative_path(REFERENCES_SCHEMA_ID, "1.0.0")
+    relative = schema_relative_path(REFERENCES_SCHEMA_ID, REFERENCES_SCHEMA_VERSION)
     assert generated_exports()[relative] == schema_exports()[relative]
 
 

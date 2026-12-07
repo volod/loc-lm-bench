@@ -175,7 +175,8 @@ carries the document ID, character offsets, and exact projected text. Generated 
 marker-only fragments supply no evidence. Resolved cues in their own defining block supply
 the label rather than a citation edge.
 
-The library's projection (`book_ocr.project.technical`) associates a detached label with its
+The library's projection (`book_ocr.recovery.publication.projection.technical`) associates a
+detached label with its
 technical body
 by the matching equation number, the table's recorded caption, or an unambiguous adjacent
 label in the same column. The projection records both exact spans even across packed documents.

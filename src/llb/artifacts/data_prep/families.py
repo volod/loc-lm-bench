@@ -29,7 +29,11 @@ from llb.core.contracts.data_prep.conflicts import (
     ConflictStageInputsV6,
     STAGE_INPUTS_SCHEMA_ID,
 )
-from book_ocr.contracts.references import REFERENCES_SCHEMA_ID, BookReferences
+from book_ocr.contracts.references import (
+    REFERENCES_SCHEMA_ID,
+    REFERENCES_SCHEMA_VERSION,
+    BookReferences,
+)
 from llb.core.contracts.data_prep.corpus import CorpusManifest, PdfCitations, PdfCorpusManifest
 from llb.core.contracts.data_prep.external_draft import (
     ExternalDraftItemRow,
@@ -252,11 +256,11 @@ def data_prep_definitions() -> tuple[ContractDefinition, ...]:
             # sidecar, so the registry reads and validates it under the library's own identity.
             schema_id=REFERENCES_SCHEMA_ID,
             description="Printed citations, index lines, and hierarchy place of one projected document.",
-            current_version="1.0.0",
-            models={"1.0.0": BookReferences},
+            current_version=REFERENCES_SCHEMA_VERSION,
+            models={REFERENCES_SCHEMA_VERSION: BookReferences},
             bindings=JSON_DOCUMENT,
-            deprecation_policy="Sidecar version 1 remains readable for this release line.",
-            legacy_version="1.0.0",
+            deprecation_policy="Regenerate the projection when its references schema changes.",
+            legacy_version=REFERENCES_SCHEMA_VERSION,
         ),
         ContractDefinition(
             schema_id="llb.pdf-citations",
