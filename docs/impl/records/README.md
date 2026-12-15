@@ -33,3 +33,4 @@ add the row to the table in the same change. The full rule is
 | 0002 | `export-redistribution-gate` | [0002-corpus-provenance-export-redistribution-gate](0002-corpus-provenance-export-redistribution-gate.md) | The shared redistribution check every export and frontier egress path calls: refuse, never filter, material whose recorded `licence` forbids it |
 | 0003 | `book-ocr-contract-adoption` | [0003-adhoc-book-ocr-contract-adoption](0003-adhoc-book-ocr-contract-adoption.md) | Binding book-ocr's renamed `book-ocr` contracts and public fixtures, pinned to the library's `main` |
 | 0004 | `book-ocr-final-release` | [0004-adhoc-book-ocr-final-release](0004-adhoc-book-ocr-final-release.md) | Book-ocr 1.0.0 and consumer parity |
+| 0005 | `book-ocr-v2-release` | [0005-adhoc-book-ocr-v2-release](0005-adhoc-book-ocr-v2-release.md) | Book-ocr 2.0.0: front-matter offsets in the cited-corpus reader and fixtures |

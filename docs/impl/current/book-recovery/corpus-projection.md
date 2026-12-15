@@ -41,6 +41,20 @@ document on every export path.
 | `src/llb/goldset/markers.py` | The gold-span refusal over a marker, with the library's token regex |
 | `src/llb/rag/cited_corpus.py` | Reads a projection's documents with their citations for the readings below |
 
+### Front matter and offsets
+
+Since book-ocr `2.0.0` a projected document opens with front matter,
+`---\ntitle: "<extended name>"\n---\n\n`, where the extended name is the section plus the book's
+citation. The front matter belongs to the character span of the document's first cited page
+and carries no block. The citation sidecar records its length as `diagnostics.text_start`. Every
+offset counts from the start of the file. The page character spans still partition the whole
+text. Each page's `text_start` equals its `char_start`, except the first cited page, whose
+`text_start` is the diagnostic. `src/llb/rag/cited_corpus.py` checks exactly that partition
+and reads a missing diagnostic as `0`, so a `1.0.0` projection still reads. Ingest and chunking
+keep the front matter, so a chunk that holds it is cited to that first page and its title is
+retrievable text.
+The printed-reference graph builds only from blocks, so it never cites the front matter.
+
 Tests: `tests/llb/book_ocr/test_book_projection_ingest.py` (idempotent ingest, chunk pages, the
 marker refusal before and after a reviewer revision, the `local-only` export refusal, a removed
 document taking its sidecar) and `tests/llb/book_ocr/test_book_synthetic_ingest.py` (the
