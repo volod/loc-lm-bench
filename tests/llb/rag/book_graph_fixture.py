@@ -59,9 +59,10 @@ def write_graph_inputs(root: Path) -> tuple[Path, Path, Path]:
         for phrase in (CITING, GRID):
             if phrase in text:
                 source[phrase] = source_span(text, path.name, phrase)
-        if _SECTION_HEADING.search(text):
+        if heading := _SECTION_HEADING.search(text):
             assert HEADING not in source, "the synthetic section heading must be unique"
-            source[HEADING] = source_span(text, path.name, HEADING)
+            # The printed heading line, not the front matter title that also names the section.
+            source[HEADING] = source_span(text, path.name, HEADING, heading.start())
     goldset = root / "goldset.jsonl"
     dump_goldset(
         [

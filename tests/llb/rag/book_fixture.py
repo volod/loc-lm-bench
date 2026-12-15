@@ -98,8 +98,8 @@ def write_inputs(root: Path) -> tuple[Path, Path, Path, Path]:
     return pdf.parent, projection, gold, config
 
 
-def source_span(text: str, doc_id: str, label: str) -> SourceSpan:
-    start = text.index(label)
+def source_span(text: str, doc_id: str, label: str, after: int = 0) -> SourceSpan:
+    start = text.index(label, after)
     return SourceSpan(doc_id=doc_id, char_start=start, char_end=start + len(label), text=label)
 
 

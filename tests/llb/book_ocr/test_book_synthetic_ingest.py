@@ -28,6 +28,10 @@ from llb.rag.page_metadata import annotate_page_metadata
 from llb.rag.vector_store.lexical_index import LexicalIndex
 
 _UNRESOLVED = f"{MARKER_PREFIX}unresolved:"
+# Fixed chunks overlap by more than the planted sentence is long, so wherever the projection's
+# front matter shifts it, one chunk holds the whole sentence and the lexical probe can hit it.
+_CHUNK_SIZE = 180
+_CHUNK_OVERLAP = 60
 
 
 def _project(run: Path, corpus: Path) -> int:
@@ -36,7 +40,7 @@ def _project(run: Path, corpus: Path) -> int:
 
 def _ingest(corpus: Path, staged: Path) -> list[dict[str, object]]:
     ingest_corpus(corpus, staged, min_chars=1, default_language="en")
-    records = chunk_corpus(staged, "fixed", 180, 0)
+    records = chunk_corpus(staged, "fixed", _CHUNK_SIZE, _CHUNK_OVERLAP)
     annotate_page_metadata(records, staged)
     assert records and all(record["metadata"].get("pages") for record in records)
     return records

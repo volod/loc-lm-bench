@@ -8,16 +8,27 @@ page.
 
 ## Install and pin
 
-`book-ocr` is a base dependency. `pyproject.toml` names `v1.0.0` and `uv.lock` resolves
-it to `a245dc9`. The library brings OpenCV, PyMuPDF, and kn-ontology. The ontology library
-is resolved transitively at its own `v1.0.0` tag (`c14010b`).
-[Release notes](https://github.com/volod/book-ocr/blob/v1.0.0/docs/releases/1.0.0.md)
+`book-ocr` is a base dependency. `pyproject.toml` names `v2.0.0` and `uv.lock` resolves
+it to `258e8fe`. The library brings OpenCV, PyMuPDF, `anyascii` (pinned exactly by the
+library), and kn-ontology. The ontology library is resolved transitively at its own `v2.0.0`
+tag (`056df3d`); this project never imports `kn_ontology` directly, so it names no
+kn-ontology reference of its own.
+[Release notes](https://github.com/volod/book-ocr/blob/v2.0.0/docs/releases/2.0.0.md)
 
 Change the tag in `[tool.uv.sources]` and run `make lock-book-ocr` to update the pin.
 For `1.0.0`, rebuild the review queue with `llb book-ocr review-queue build <run-dir>`
 or `make book-ocr-review-queue`. The artifact registry reads `book-ocr.references` at
 `1.1.0`, including the `fitted` flag on printed-page locators. Re-project candidate corpora
 from their recovery runs before bundling their sidecars.
+
+For `2.0.0`, every projected document opens with YAML front matter naming the book's
+citation, so every document filename and every offset changes; logical keys do not. Re-project
+and re-ingest a corpus, and regenerate any gold span grounded in a `1.0.0` projection, since
+its offsets no longer land. The cited-corpus reader accepts both shapes
+([book corpus projection](corpus-projection.md#front-matter-and-offsets)). The default vault
+folder moves from `<run>/book/` to `<run>/vault/<citation folder>/`; the `make book-ocr*`
+targets and the parity test pass an explicit output, so nothing here assumed the old folder.
+[2.0.0 adoption record](../../records/0005-adhoc-book-ocr-v2-release.md)
 
 On 2026-12-02 the pin moved from the extraction commit `4c6b1bb` to book-ocr's `main` at
 `a1678be`, and then to the tag `v1.0.0rc1` (`4bd2b00`), moving no other package. The library's

@@ -148,9 +148,9 @@ dev = [
 ]
 
 [tool.uv.sources]
-# The release candidate the Stage 2 checks verify against. Move to a new release by changing the tag
+# The book-ocr release the book seam checks verify against. Move to a new release by changing the tag
 # and running `make lock`.
-book-ocr = { git = "https://github.com/volod/book-ocr", tag = "v1.0.0" }
+book-ocr = { git = "https://github.com/volod/book-ocr", tag = "v2.0.0" }
 
 [tool.uv]
 conflicts = [
